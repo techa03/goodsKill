@@ -24,14 +24,4 @@ public interface SeckillMapper extends BaseMapper<Seckill> {
      */
     int reduceNumber(@Param("seckillId") long seckillId, @Param("killTime") Date killTime);
 
-    /**
-     * 乐观锁update方法
-     *
-     * @param seckillId
-     * @param killTime
-     * @param number    商品剩余数量
-     * @return
-     */
-    int reduceNumberOptimized(@Param("seckillId") long seckillId, @Param("killTime") Date killTime, @Param("number") int number);
-
 }

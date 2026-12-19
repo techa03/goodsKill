@@ -42,7 +42,7 @@
         <shardingsphere.version>5.5.0</shardingsphere.version>
         <alipay.version>2.2.2</alipay.version>
         <redisson.version>4.4.0</redisson.version>
-        <springdoc.version>2.1.0</springdoc.version>
+        <springdoc.version>3.0.3</springdoc.version>
         <satoken.version>1.45.0</satoken.version>
         <spring-boot-admin.version>4.0.4</spring-boot-admin.version>
         <netty.version>4.1.100.Final</netty.version>
@@ -109,6 +109,11 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven.surefire.version}</version>
                 </plugin>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${springboot.version}</version>
+                </plugin>
             </plugins>
         </pluginManagement>
     </build>
@@ -116,7 +121,7 @@
         <dependencies>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
+                <artifactId>spring-boot-dependencies</artifactId>
                 <version>${springboot.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
@@ -176,11 +181,6 @@
                 <groupId>com.alibaba.fastjson2</groupId>
                 <artifactId>fastjson2</artifactId>
                 <version>${fastjson2.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.swagger</groupId>
-                <artifactId>swagger-annotations</artifactId>
-                <version>1.5.22</version>
             </dependency>
             <dependency>
                 <groupId>io.minio</groupId>
@@ -312,11 +312,6 @@
                 <version>1.0.9</version>
             </dependency>
             <dependency>
-                <groupId>net.sourceforge.htmlunit</groupId>
-                <artifactId>htmlunit</artifactId>
-                <version>4.4.0</version>
-            </dependency>
-            <dependency>
                 <groupId>com.google.protobuf</groupId>
                 <artifactId>protobuf-java</artifactId>
                 <version>4.32.0</version>
@@ -333,15 +328,5 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
-    <dependencies>
-        <!--升级到springboot2.4需要增加以下依赖，否则nacos无法拉取配置END-->
-        <dependency>
-            <groupId>io.netty</groupId>
-            <artifactId>netty-resolver-dns-native-macos</artifactId>
-            <classifier>osx-aarch_64</classifier>
-            <version>${netty.version}</version>
-        </dependency>
-    </dependencies>
 
 </project>

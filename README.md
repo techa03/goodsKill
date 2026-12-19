@@ -66,9 +66,9 @@ goodsKill
 
 ## 🔥🔥 秒杀方案
 
-目前实现了几种秒杀方案，通过`SeckillMockController`提供测试接口
+目前实现了 11 种秒杀方案（其中场景三、六已废弃，场景十一的 canal 模块已停用），通过`SeckillMockController`提供测试接口
 
-聚合网关Openapi文档地址: `http://localhost/doc.html#/home`（需要开启网关服务）
+各服务的 OpenAPI 描述可通过 springdoc 的 `/v3/api-docs` 端点获取（默认未集成聚合文档 UI）
 
 Spring Boot Admin应用监控地址: `http://www.goodskill.com:19031`, 登录用户名密码：user/123456
 
@@ -76,13 +76,13 @@ Spring Boot Admin应用监控地址: `http://www.goodskill.com:19031`, 登录用
 * 场景二：Redisson分布式锁实现
 * 场景三：ActiveMQ实现(已废弃)
 * 场景四：Kafka消息队列实现
-* 场景五：数据库原子性更新
+* 场景五：数据库原子性更新（`update set number = number - 1`，并非数据库存储过程）
 * 场景六：实时等待秒杀处理结果(已废弃)
 * 场景七：ZooKeeper分布式锁
 * 场景八：使用Redis进行秒杀商品减库存操作，秒杀结束后异步发送MQ，使用MongoDB完成数据落地
 * 场景九：Spring Cloud Stream实现
 * 场景十：Sentinel限流+数据库原子性更新（未配置规则时使用本地默认QPS=100兜底）
-* 场景十一：本地原子扣减（ConcurrentHashMap+synchronized，Canal 演示已停用）
+* 场景十一：本地原子扣减（ConcurrentHashMap+synchronized，Canal 演示已停用），见 [秒杀策略矩阵](docs/seckill-strategy-matrix.md)
 
 <details>
 <summary>可在web控台查看秒杀结果，打印信息类似：</summary>

@@ -81,7 +81,7 @@ spring:
       definition: seckill
     stream:
       bindings:
-        seckilResult-out-0:
+        seckillResult-out-0:
           destination: seckill-result
         seckill-in-0:
           ##解决重复消费问题，注意：同一组下只消费一次
