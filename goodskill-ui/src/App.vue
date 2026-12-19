@@ -2,7 +2,6 @@
 import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
 import Sidebar from './components/Sidebar.vue'
-import StyleSwitcher from './components/StyleSwitcher.vue'
 import AIChat from './views/AIChat.vue'
 import {GLOBAL_ERROR_EVENT} from './utils/request'
 
@@ -110,8 +109,6 @@ onUnmounted(() => {
           </RouterView>
       </template>
     </template>
-
-    <StyleSwitcher />
   </div>
 </template>
 
@@ -256,31 +253,6 @@ onUnmounted(() => {
 .main-content.sidebar-collapsed {
   margin-left: var(--sidebar-collapsed-width);
   width: calc(100% - var(--sidebar-collapsed-width));
-}
-
-/* 统一 AI 助手悬浮入口，避免与整体风格冲突 */
-html[data-style] .ai-assistant-icon {
-  background: var(--bg-secondary) !important;
-  color: var(--accent-primary) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: var(--radius-md) !important;
-  box-shadow: var(--shadow-lg) !important;
-}
-
-html[data-style] .ai-assistant-icon:hover {
-  background: var(--accent-light) !important;
-  transform: none !important;
-  box-shadow: var(--shadow-lg) !important;
-}
-
-html[data-style] .ai-assistant-icon.is-active {
-  background: var(--accent-primary) !important;
-  color: var(--accent-contrast) !important;
-}
-
-html[data-style] .ai-assistant-icon .pulse-ring,
-html[data-style] .ai-assistant-icon .icon-glow {
-  display: none !important;
 }
 
 /* 响应式设计 */
