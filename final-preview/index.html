@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>goodsKill 前端 · 工具风最终收口</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --paper: #ffffff;
+      --ink: #171a1f;
+      --ink-2: #4d5560;
+      --muted: #838c98;
+      --line: #e1e4e8;
+      --line-soft: #eef0f2;
+      --accent: #2563eb;
+      --radius: 6px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --mono: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 28px 0 22px;
+      margin-bottom: 24px;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; letter-spacing: -.01em; }
+    .desc { margin: 0; color: var(--ink-2); max-width: 780px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+    .meta code { font-family: var(--mono); color: var(--ink-2); }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    h2::before { content: ""; width: 3px; height: 13px; background: var(--accent); border-radius: 1px; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--paper);
+      font-size: 12px;
+      text-decoration: none;
+      color: var(--ink-2);
+      font-family: var(--mono);
+    }
+    .links a:hover { border-color: var(--ink); color: var(--ink); }
+    .hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+    .hint code { font-family: var(--mono); background: #f1f2f4; padding: 1px 5px; border-radius: 3px; color: var(--ink-2); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    figure {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    figcaption strong { color: var(--ink-2); font-weight: 600; }
+    .small-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .small-grid img { max-height: 240px; object-fit: cover; object-position: top; }
+
+    ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
+    li { margin-bottom: 5px; }
+    li code { font-family: var(--mono); font-size: 12px; background: #f1f2f4; padding: 1px 5px; border-radius: 3px; color: var(--ink-2); }
+    .files {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 16px;
+      margin-top: 8px;
+      padding: 12px 14px;
+      background: #fbfbfc;
+      border: 1px solid var(--line-soft);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+    .files div { overflow-wrap: anywhere; }
+    footer { text-align: center; padding: 8px 0 36px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    @media (max-width: 860px) {
+      .grid, .small-grid, .files { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="kicker">goodsKill · final tool style</div>
+      <h1>工具风最终收口验收页</h1>
+      <p class="desc">
+        两端所有页面已统一到「克制的工具风」：中性灰白 + 蓝色单一强调色、细边框、小圆角、弱阴影；已清除旧版紫色渐变、玻璃拟态、emoji 与多余装饰。
+        评审用的风格切换条及其他两套风格入口已移除。
+      </p>
+      <div class="meta">
+        <span>管理端 <code>http://localhost:5173</code></span>
+        <span>顾客端 <code>http://localhost:5174</code></span>
+        <span>仅本地修改，未提交、未推送</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <h2>预览地址</h2>
+      <div class="links">
+        <a href="http://localhost:5173/login" target="_blank" rel="noreferrer">管理端 /login</a>
+        <a href="http://localhost:5174/login" target="_blank" rel="noreferrer">顾客端 /login</a>
+        <a href="http://localhost:5174/" target="_blank" rel="noreferrer">顾客端 /</a>
+      </div>
+      <p class="hint">
+        顾客端自带 mock，登录账号 <code>test03 / aa123456</code>；管理端无后端时，可通过浏览器 localStorage 写入
+        <code>accessToken</code> 与 <code>currentUser</code> 查看控制台外壳，数据页请求失败会显示空态。
+        两端原有深浅色切换保留，均已适配工具风深色令牌。
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>关键页面截图</h2>
+      <div class="grid">
+        <figure>
+          <img src="screenshots/admin-dashboard.png" alt="管理端控制台" />
+          <figcaption><strong>管理端 · 控制台</strong><span>侧栏纵向留白已加大</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/admin-users.png" alt="管理端用户管理" />
+          <figcaption><strong>管理端 · 用户管理</strong><span>无后端：空表格空态</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/admin-orders.png" alt="管理端订单管理" />
+          <figcaption><strong>管理端 · 订单管理</strong><span>无后端：空表格空态</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/admin-seckill-simulation.png" alt="管理端秒杀模拟" />
+          <figcaption><strong>管理端 · 秒杀模拟</strong><span>表单、日志、图表区域</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/customer-home.png" alt="顾客端首页" />
+          <figcaption><strong>顾客端 · 首页</strong><span>共享工具风头部 + 商品列表</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/customer-goods-detail.png" alt="顾客端商品详情" />
+          <figcaption><strong>顾客端 · 商品详情</strong><span>图集、价格、倒计时、抢购</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/customer-orders.png" alt="顾客端订单列表" />
+          <figcaption><strong>顾客端 · 订单列表</strong><span>状态筛选、订单卡片、分页</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/admin-dashboard-collapsed.png" alt="管理端侧栏收起" />
+          <figcaption><strong>管理端 · 侧栏收起态</strong><span>图标间距与上下留白已检查</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>其余页面截图</h2>
+      <div class="small-grid">
+        <figure>
+          <img src="screenshots/admin-products.png" alt="管理端商品管理" />
+          <figcaption><strong>管理端 · 商品管理</strong><span>空态</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/admin-login.png" alt="管理端登录" />
+          <figcaption><strong>管理端 · 登录</strong><span>工具风</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/customer-order-detail.png" alt="顾客端订单详情" />
+          <figcaption><strong>顾客端 · 订单详情</strong><span>mock 数据</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/customer-profile.png" alt="顾客端个人中心" />
+          <figcaption><strong>顾客端 · 个人中心</strong><span>mock 数据</span></figcaption>
+        </figure>
+        <figure>
+          <img src="screenshots/customer-login.png" alt="顾客端登录" />
+          <figcaption><strong>顾客端 · 登录</strong><span>工具风</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>无后端时的页面状态</h2>
+      <ul>
+        <li><strong>管理端：</strong>登录页可完整查看；控制台使用静态演示数据可完整查看；用户管理、商品管理、订单管理、秒杀模拟依赖后端接口，请求失败后显示空表格 / 空态（截图即为此状态）。</li>
+        <li><strong>顾客端：</strong>自带 mock 数据，首页、商品详情、订单列表、订单详情、个人中心、登录页均可正常看到数据与交互。</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>本次改动文件</h2>
+      <div class="files">
+        <div>goodskill-ui/src/style.css</div>
+        <div>goodskill-ui/src/main.js</div>
+        <div>goodskill-ui/src/App.vue</div>
+        <div>goodskill-ui/src/components/Sidebar.vue</div>
+        <div>goodskill-ui/src/components/PageHeader.vue</div>
+        <div>goodskill-ui/src/views/Dashboard.vue</div>
+        <div>goodskill-ui/src/views/Login.vue</div>
+        <div>goodskill-ui/src/views/UserManagement.vue</div>
+        <div>goodskill-ui/src/views/ProductsManagement.vue</div>
+        <div>goodskill-ui/src/views/OrderManagement.vue</div>
+        <div>goodskill-ui/src/views/SeckillSimulation.vue</div>
+        <div>goodskill-ui/src/views/AIChat.vue</div>
+        <div>goodskill-ui/vite.config.js</div>
+        <div>goodskill-customer-ui/src/style.css</div>
+        <div>goodskill-customer-ui/src/main.js</div>
+        <div>goodskill-customer-ui/src/App.vue</div>
+        <div>goodskill-customer-ui/src/stores/index.js</div>
+        <div>goodskill-customer-ui/src/components/ShopHeader.vue（新增）</div>
+        <div>goodskill-customer-ui/src/components/ConfirmDialog.vue</div>
+        <div>goodskill-customer-ui/src/views/HomeView.vue</div>
+        <div>goodskill-customer-ui/src/views/LoginView.vue</div>
+        <div>goodskill-customer-ui/src/views/GoodsDetailView.vue</div>
+        <div>goodskill-customer-ui/src/views/OrdersView.vue</div>
+        <div>goodskill-customer-ui/src/views/OrderDetailView.vue</div>
+        <div>goodskill-customer-ui/src/views/ProfileView.vue</div>
+        <div>goodskill-customer-ui/vite.config.js</div>
+      </div>
+      <p class="hint">已删除：两个工程中的 StyleSwitcher.vue、utils/styleTheme.js，以及 CSS 中 ops / shop 两套风格与 data-style 选择器。</p>
+    </section>
+  </main>
+
+  <footer>goodsKill · local changes only · no commits / no pushes</footer>
+</body>
+</html>

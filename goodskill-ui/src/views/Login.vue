@@ -271,7 +271,7 @@ const handleLogin = async () => {
   width: 100%;
   max-width: 380px;
   padding: 28px;
-  background: var(--bg-card, var(--bg-secondary));
+  background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
@@ -422,115 +422,6 @@ const handleLogin = async () => {
   font-size: 11px;
   color: var(--text-tertiary);
   font-family: var(--font-mono);
-}
-
-/* ===== 运维 / 终端风 ===== */
-html[data-style="ops"] .login-aside {
-  background: #111417;
-  border-right-color: #23282e;
-}
-
-html[data-style="ops"] .login-aside .brand-mark {
-  border-radius: 2px;
-}
-
-html[data-style="ops"] .login-aside .brand-kicker {
-  color: #7f8b97;
-}
-
-html[data-style="ops"] .login-aside .aside-title,
-html[data-style="ops"] .login-aside .aside-subtitle {
-  color: #f2f5f8;
-}
-
-html[data-style="ops"] .login-aside .aside-desc {
-  color: #9aa5b1;
-}
-
-html[data-style="ops"] .login-aside .aside-bottom {
-  border-top-color: #23282e;
-  color: #7f8b97;
-}
-
-html[data-style="ops"] .login-aside .aside-status {
-  color: #c5ced8;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-html[data-style="ops"] .login-aside .status-dot {
-  border-radius: 1px;
-  background: #3ddc84;
-}
-
-html[data-style="ops"] .login-aside .aside-desc,
-html[data-style="ops"] .login-aside .brand-kicker,
-html[data-style="ops"] .login-aside .aside-meta {
-  font-family: var(--font-mono);
-}
-
-html[data-style="ops"] .card-header h2 {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  font-size: 18px;
-}
-
-html[data-style="ops"] .login-card {
-  padding: 26px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-lg);
-}
-
-html[data-style="ops"] .submit-btn {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-/* ===== 清爽电商风 ===== */
-html[data-style="shop"] .login-aside {
-  background: #f3ebe0;
-  border-right-color: #e3d7c7;
-}
-
-html[data-style="shop"] .login-aside .aside-title {
-  font-size: 42px;
-  letter-spacing: 0;
-}
-
-html[data-style="shop"] .login-aside .aside-subtitle {
-  font-family: var(--font-display);
-}
-
-html[data-style="shop"] .login-card {
-  padding: 30px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
-}
-
-html[data-theme="dark"][data-style="shop"] .login-aside {
-  background: #1a1612;
-  border-right-color: #332b24;
-}
-
-html[data-theme="dark"][data-style="shop"] .login-aside .aside-bottom {
-  border-top-color: #332b24;
-}
-
-html[data-style="shop"] .card-header h2 {
-  font-size: 24px;
-}
-
-html[data-style="shop"] .input-box,
-html[data-style="shop"] .submit-btn {
-  height: 42px;
-  border-radius: var(--radius-md);
 }
 
 @media (max-width: 900px) {

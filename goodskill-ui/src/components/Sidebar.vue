@@ -127,13 +127,14 @@ const getIconPath = (icon) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px 0 16px;
-  height: var(--header-height);
+  padding: 0 14px 0 18px;
+  height: 64px;
   border-bottom: 1px solid var(--sidebar-border);
   flex-shrink: 0;
 }
 
 .sidebar.collapsed .sidebar-header {
+  height: 64px;
   padding: 0;
   justify-content: center;
 }
@@ -206,7 +207,7 @@ const getIconPath = (icon) => {
 }
 
 .sidebar-section-label {
-  padding: 16px 16px 6px;
+  padding: 22px 20px 8px;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -216,26 +217,27 @@ const getIconPath = (icon) => {
 
 .sidebar-nav {
   flex: 1;
-  padding: 6px 8px 12px;
+  padding: 8px 14px 22px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
 }
 
 .sidebar.collapsed .sidebar-nav {
-  padding: 12px 8px;
+  padding: 18px 10px 22px;
   align-items: center;
+  gap: 8px;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 36px;
-  padding: 0 10px;
+  gap: 12px;
+  height: 42px;
+  padding: 0 12px;
   cursor: pointer;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   position: relative;
   color: var(--sidebar-text);
   transition: background var(--transition-fast), color var(--transition-fast);
@@ -243,8 +245,8 @@ const getIconPath = (icon) => {
 }
 
 .sidebar.collapsed .nav-item {
-  width: 40px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   justify-content: center;
 }
@@ -275,7 +277,7 @@ const getIconPath = (icon) => {
 }
 
 .nav-title {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
   color: inherit;
   white-space: nowrap;
@@ -293,21 +295,21 @@ const getIconPath = (icon) => {
 .active-indicator {
   position: absolute;
   left: -1px;
-  top: 8px;
-  bottom: 8px;
+  top: 10px;
+  bottom: 10px;
   width: 3px;
   background: var(--sidebar-active-bar);
   border-radius: 0 2px 2px 0;
 }
 
 .sidebar-footer {
-  padding: 12px 16px;
+  padding: 18px 18px 20px;
   border-top: 1px solid var(--sidebar-border);
   flex-shrink: 0;
 }
 
 .sidebar.collapsed .sidebar-footer {
-  padding: 12px 0;
+  padding: 18px 0 20px;
   display: flex;
   justify-content: center;
 }

@@ -2,7 +2,7 @@ import {computed, reactive, ref} from 'vue'
 
 // 主题状态
 export const useThemeStore = () => {
-  const theme = ref(localStorage.getItem('theme') || 'dark')
+  const theme = ref(localStorage.getItem('theme') || 'light')
 
   const isDark = computed(() => theme.value === 'dark')
   const isLight = computed(() => theme.value === 'light')

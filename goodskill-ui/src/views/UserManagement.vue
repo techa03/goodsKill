@@ -618,7 +618,7 @@ onMounted(() => {
 
 
 
-<style>
+<style scoped>
 .user-management {
   flex: 1;
   background: var(--bg-primary);
@@ -738,7 +738,7 @@ onMounted(() => {
 
 .user-table-container {
   flex: 1;
-  padding: 0 24px 0;
+  padding: 16px 24px 20px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -839,8 +839,8 @@ onMounted(() => {
 .status-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: 20px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 500;
   background: var(--success-light);
@@ -934,7 +934,6 @@ onMounted(() => {
   position: sticky;
   bottom: 0;
   z-index: 20;
-  box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.05);
 }
 
 .pagination-info {
@@ -957,48 +956,42 @@ onMounted(() => {
   height: 32px;
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
   font-weight: 500;
   position: relative;
-  overflow: hidden;
 }
 
 /* 页码按钮悬停效果 */
 .page-btn:hover:not(:disabled) {
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  border-color: var(--accent-light);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-color: var(--border-strong);
 }
 
 /* 页码按钮激活状态 */
 .page-btn--active {
   background: var(--accent-primary);
-  color: white;
+  color: var(--accent-contrast);
   border-color: var(--accent-primary);
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
 }
 
 .page-btn--active:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  transform: none;
+  color: var(--accent-contrast);
 }
 
 /* 页码按钮禁用状态 */
 .page-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }
 
 /* 上一页和下一页按钮样式 */
@@ -1057,31 +1050,13 @@ onMounted(() => {
 }
 
 .page-size-select:hover {
-  border-color: var(--accent-light);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  border-color: var(--border-strong);
 }
 
 .page-size-select:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
-}
-
-/* 动画效果 */
-@keyframes pageBtnPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
-  }
-}
-
-.page-btn--active {
-  animation: pageBtnPulse 0.6s ease-out;
+  box-shadow: var(--focus-ring);
 }
 
 /* 响应式设计 */
@@ -1140,21 +1115,22 @@ onMounted(() => {
 
 .modal-container {
   background: var(--bg-secondary);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 460px;
-  box-shadow: var(--shadow-lg);
-  animation: modalSlideIn 0.25s ease-out;
+  box-shadow: var(--shadow-xl);
+  animation: modalSlideIn 0.18s ease-out;
 }
 
 @keyframes modalSlideIn {
   from {
     opacity: 0;
-    transform: translateY(-16px) scale(0.97);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -1384,38 +1360,38 @@ onMounted(() => {
 }
 
 .delete-modal {
+  position: relative;
   max-width: 360px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-xl);
 }
 
 .close-btn-absolute {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 32px;
-  height: 32px;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
   border: none;
   background: transparent;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   color: var(--text-tertiary);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background var(--transition-fast), color var(--transition-fast);
   z-index: 10;
 }
 
 .close-btn-absolute:hover {
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  transform: rotate(90deg);
 }
 
 .delete-modal .modal-body {
-  padding: 40px 32px 20px;
+  padding: 32px 28px 16px;
 }
 
 .delete-warning {
@@ -1427,39 +1403,31 @@ onMounted(() => {
 }
 
 .delete-icon-wrapper {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
   background: var(--danger-light);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   color: var(--danger-color);
-  animation: pulse-danger 2s infinite;
 }
 
-@keyframes pulse-danger {
-  0% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2);
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-  }
+.delete-icon-wrapper svg {
+  width: 26px;
+  height: 26px;
 }
 
 .delete-warning h3 {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 
 .delete-warning p {
-  font-size: 15px;
+  font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.6;
   margin: 0;
@@ -1468,16 +1436,17 @@ onMounted(() => {
 
 .modal-footer.centered {
   justify-content: center;
-  padding: 24px 32px 32px;
+  padding: 12px 28px 24px;
   border-top: none;
   background: transparent;
-  gap: 16px;
+  gap: 10px;
 }
 
 .btn.large {
-  padding: 12px 32px;
-  font-size: 15px;
-  min-width: 120px;
+  padding: 9px 22px;
+  font-size: 13px;
+  min-width: 96px;
+  justify-content: center;
 }
 
 .modal-enter-active, .modal-leave-active {

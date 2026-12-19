@@ -1,35 +1,22 @@
 <template>
   <Teleport to="body">
     <Transition name="dialog-fade">
-      <div v-if="visible" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-        <div class="glass-card w-full max-w-md rounded-3xl p-8 transform transition-all hover:shadow-lg">
-          <!-- Icon -->
-          <div class="flex justify-center mb-6">
-            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-danger/20 to-danger/10 flex items-center justify-center shadow-lg">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
+      <div v-if="visible" class="dialog-overlay" @click.self="handleCancel">
+        <div class="dialog-card">
+          <div class="dialog-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            </svg>
           </div>
 
-          <!-- Title -->
-          <h3 class="text-2xl font-bold text-[var(--text-primary)] text-center mb-4 font-display">{{ title }}</h3>
+          <h3 class="dialog-title">{{ title }}</h3>
+          <p class="dialog-message">{{ message }}</p>
 
-          <!-- Message -->
-          <p class="text-[var(--text-muted)] text-center mb-8 text-lg leading-relaxed">{{ message }}</p>
-
-          <!-- Buttons -->
-          <div class="flex gap-4">
-            <button
-              @click="handleCancel"
-              class="flex-1 py-3.5 rounded-xl bg-black/5 dark:bg-white/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/10 dark:hover:bg-white/10 transition-all font-medium text-lg shadow-sm hover:shadow"
-            >
+          <div class="dialog-actions">
+            <button class="dialog-btn cancel" @click="handleCancel">
               {{ cancelText }}
             </button>
-            <button
-              @click="handleConfirm"
-              class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-danger to-danger/80 text-white font-medium hover:shadow-danger transition-all text-lg shadow-md hover:shadow-lg"
-            >
+            <button class="dialog-btn confirm" @click="handleConfirm">
               {{ confirmText }}
             </button>
           </div>
@@ -77,18 +64,100 @@ const handleCancel = () => {
 </script>
 
 <style scoped>
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.dialog-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  font-family: var(--font-sans);
+}
+
+.dialog-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--danger-light);
+  color: var(--danger);
+  border-radius: var(--radius-md);
+}
+
+.dialog-title {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dialog-message {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dialog-btn {
+  flex: 1;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dialog-btn.cancel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.dialog-btn.cancel:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.dialog-btn.confirm {
+  background: var(--danger);
+  border: 1px solid var(--danger);
+  color: #fff;
+}
+
+.dialog-btn.confirm:hover {
+  opacity: 0.9;
+}
+
 .dialog-fade-enter-active,
 .dialog-fade-leave-active {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.18s ease;
 }
 
 .dialog-fade-enter-from,
 .dialog-fade-leave-to {
   opacity: 0;
-  transform: scale(0.9) translateY(20px);
-}
-
-.shadow-danger {
-  box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
 }
 </style>

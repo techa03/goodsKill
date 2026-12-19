@@ -207,10 +207,6 @@ defineExpose({ toggleTheme, isDark })
   font-family: var(--font-mono);
 }
 
-html[data-style="ops"] .user-avatar {
-  border-radius: 2px;
-}
-
 .logout-btn {
   display: flex;
   align-items: center;

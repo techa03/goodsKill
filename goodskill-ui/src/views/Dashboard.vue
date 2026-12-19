@@ -263,22 +263,11 @@ const statIcons = [
   font-family: var(--font-mono);
 }
 
-html[data-style="ops"] .intro-status {
-  border-radius: var(--radius-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 11px;
-}
-
 .status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--success-color);
-}
-
-html[data-style="ops"] .status-dot {
-  border-radius: 1px;
 }
 
 /* 指标卡 */
@@ -304,12 +293,6 @@ html[data-style="ops"] .status-dot {
   box-shadow: var(--shadow-sm);
 }
 
-html[data-style="ops"] .stat-card,
-html[data-style="ops"] .panel {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
-}
-
 .stat-head {
   display: flex;
   align-items: center;
@@ -321,14 +304,6 @@ html[data-style="ops"] .panel {
   font-weight: 500;
   color: var(--text-secondary);
   letter-spacing: 0.01em;
-}
-
-html[data-style="ops"] .stat-label {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 11px;
-  color: var(--text-tertiary);
 }
 
 .stat-icon {
@@ -364,11 +339,6 @@ html[data-style="ops"] .stat-label {
   letter-spacing: -0.02em;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-}
-
-html[data-style="ops"] .stat-value {
-  font-family: var(--font-mono);
-  font-weight: 600;
 }
 
 .stat-change {
@@ -435,13 +405,6 @@ html[data-style="ops"] .stat-value {
   color: var(--text-primary);
   margin: 0;
   font-family: var(--font-display);
-}
-
-html[data-style="ops"] .panel-title {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 12px;
 }
 
 .text-btn {
@@ -582,10 +545,6 @@ html[data-style="ops"] .panel-title {
   background: var(--text-tertiary);
 }
 
-html[data-style="ops"] .activity-dot {
-  border-radius: 1px;
-}
-
 .activity-dot.add { background: var(--success-color); }
 .activity-dot.order { background: var(--warning-color); }
 .activity-dot.stock { background: var(--danger-color); }
@@ -621,18 +580,6 @@ html[data-style="ops"] .activity-dot {
   color: var(--text-tertiary);
   margin-top: 2px;
   font-family: var(--font-mono);
-}
-
-html[data-style="shop"] .intro-title {
-  font-size: 24px;
-}
-
-html[data-style="shop"] .panel {
-  box-shadow: var(--shadow-sm);
-}
-
-html[data-style="shop"] .quick-item {
-  border-color: var(--border-color);
 }
 
 @media (max-width: 1180px) {

@@ -1,79 +1,6 @@
 <template>
   <div class="shop-page">
-    <!-- 顶部导航栏 -->
-    <header class="site-header">
-      <div class="header-inner">
-        <router-link to="/" class="brand">
-          <span class="brand-mark">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z" />
-            </svg>
-          </span>
-          <span class="brand-text">
-            <span class="brand-name">秒杀商城</span>
-            <span class="brand-sub">GOODSKILL</span>
-          </span>
-        </router-link>
-
-        <nav class="site-nav">
-          <a href="#" class="nav-link active">首页</a>
-          <router-link to="/orders" class="nav-link">我的订单</router-link>
-        </nav>
-
-        <div class="header-actions">
-          <div class="search-box">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <circle cx="11" cy="11" r="7" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input type="text" v-model="searchQuery" placeholder="搜索商品..." />
-          </div>
-
-          <button @click="toggleTheme" class="header-icon-btn" title="切换主题">
-            <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-            </svg>
-            <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z" />
-            </svg>
-          </button>
-
-          <button class="header-icon-btn cart-btn" title="购物车">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z" />
-            </svg>
-            <span class="cart-count">0</span>
-          </button>
-
-          <div class="user-menu-wrap">
-            <button @click="toggleUserMenu" class="user-trigger">
-              <span class="user-avatar">
-                <img
-                  v-if="user.avatar && user.avatar.trim() !== ''"
-                  :src="user.avatar"
-                  alt="头像"
-                  @error="user.avatar = ''"
-                />
-                <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
-                </svg>
-              </span>
-              <span class="user-name">我的账户</span>
-              <svg class="user-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            <div v-if="showUserMenu" class="user-dropdown">
-              <router-link to="/profile">个人中心</router-link>
-              <router-link to="/orders">我的订单</router-link>
-              <div class="dropdown-divider"></div>
-              <button class="danger" @click="handleLogout">退出登录</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
+    <ShopHeader active="home" show-search v-model:search-query="searchQuery" />
 
     <!-- Hero -->
     <section class="hero">
@@ -326,20 +253,17 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
 import { api } from '../api'
-import { useUserStore, useGoodsStore, useThemeStore } from '../stores'
+import { useUserStore, useGoodsStore } from '../stores'
+import ShopHeader from '../components/ShopHeader.vue'
 
-const router = useRouter()
-const { user, logout, updateUserInfo } = useUserStore()
+const { updateUserInfo } = useUserStore()
 const { goodsList, loading, error, setGoodsList, setLoading, setError } = useGoodsStore()
-const { toggleTheme, initTheme } = useThemeStore()
 
 // Search and filter states
 const searchQuery = ref('')
 const activeCategory = ref(0)
 const activeFilter = ref('all')
-const showUserMenu = ref(false)
 
 const categories = [
   { name: '全部商品' },
@@ -362,15 +286,6 @@ const features = [
   { title: '正品保障', description: '100% 正品保证，假一赔十，购物无忧' },
   { title: '快速配送', description: '全国包邮，24 小时发货，极速送达' },
 ]
-
-const toggleUserMenu = () => {
-  showUserMenu.value = !showUserMenu.value
-}
-
-const handleLogout = () => {
-  logout()
-  router.push('/login')
-}
 
 const formatTimeLeft = (milliseconds) => {
   if (milliseconds <= 0) return '已结束'
@@ -464,7 +379,6 @@ const fetchUserInfo = async () => {
 }
 
 onMounted(() => {
-  initTheme()
   fetchGoodsList()
   fetchUserInfo()
 })
@@ -476,291 +390,6 @@ onMounted(() => {
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-sans);
-}
-
-/* ============ 顶部导航 ============ */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: var(--header-bg);
-  border-bottom: 1px solid var(--header-border);
-  color: var(--header-text);
-}
-
-.header-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  height: 60px;
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: inherit;
-  flex-shrink: 0;
-}
-
-.brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-primary);
-  color: var(--accent-contrast);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.brand-name {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--header-text);
-}
-
-.brand-sub {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  color: var(--header-muted);
-  margin-top: 2px;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.nav-link {
-  padding: 6px 10px;
-  font-size: 13px;
-  color: var(--header-muted);
-  text-decoration: none;
-  border-radius: var(--radius-sm);
-  transition: color 0.15s ease;
-  white-space: nowrap;
-}
-
-.nav-link:hover,
-.nav-link.active {
-  color: var(--header-text);
-}
-
-.nav-link.active {
-  font-weight: 600;
-}
-
-.header-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 34px;
-  width: 220px;
-  padding: 0 10px;
-  background: var(--header-input-bg);
-  border: 1px solid var(--header-border);
-  border-radius: var(--radius-sm);
-  color: var(--header-muted);
-  transition: border-color 0.15s ease;
-}
-
-.search-box:focus-within {
-  border-color: var(--accent-primary);
-}
-
-.search-box input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--header-text);
-  font-size: 13px;
-}
-
-.search-box input::placeholder {
-  color: var(--header-muted);
-}
-
-.header-icon-btn {
-  position: relative;
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 1px solid var(--header-border);
-  border-radius: var(--radius-sm);
-  color: var(--header-muted);
-  cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
-  flex-shrink: 0;
-}
-
-.header-icon-btn:hover {
-  color: var(--header-text);
-  background: var(--header-input-bg);
-}
-
-.header-icon-btn .sun-icon,
-.header-icon-btn .moon-icon {
-  position: absolute;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.header-icon-btn .sun-icon {
-  opacity: 0;
-  transform: rotate(-60deg) scale(0.6);
-}
-
-.header-icon-btn .moon-icon {
-  opacity: 1;
-}
-
-html.light .header-icon-btn .sun-icon {
-  opacity: 1;
-  transform: rotate(0) scale(1);
-}
-
-html.light .header-icon-btn .moon-icon {
-  opacity: 0;
-}
-
-.cart-count {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: var(--accent-primary);
-  color: var(--accent-contrast);
-  font-size: 10px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-}
-
-.user-menu-wrap {
-  position: relative;
-}
-
-.user-trigger {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 8px 0 4px;
-  background: transparent;
-  border: 1px solid var(--header-border);
-  border-radius: var(--radius-sm);
-  color: var(--header-text);
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.user-trigger:hover {
-  background: var(--header-input-bg);
-}
-
-.user-avatar {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--header-input-bg);
-  color: var(--header-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.user-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.user-name {
-  white-space: nowrap;
-}
-
-.user-chevron {
-  color: var(--header-muted);
-}
-
-.user-dropdown {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  width: 168px;
-  padding: 4px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  z-index: 60;
-  color: var(--text-primary);
-}
-
-.user-dropdown a,
-.user-dropdown button {
-  display: block;
-  width: 100%;
-  padding: 8px 10px;
-  border: none;
-  background: transparent;
-  border-radius: var(--radius-sm);
-  text-align: left;
-  font-size: 13px;
-  color: var(--text-secondary);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.user-dropdown a:hover,
-.user-dropdown button:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-
-.user-dropdown button.danger {
-  color: var(--danger);
-}
-
-.dropdown-divider {
-  height: 1px;
-  margin: 4px 0;
-  background: var(--border-light);
 }
 
 /* ============ Hero ============ */
@@ -804,7 +433,7 @@ html.light .header-icon-btn .moon-icon {
 .hero-title {
   margin: 0 0 16px;
   font-family: var(--font-display);
-  font-size: 42px;
+  font-size: 40px;
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -878,7 +507,7 @@ html.light .header-icon-btn .moon-icon {
 .hero-image-frame img {
   display: block;
   width: 100%;
-  height: 340px;
+  height: 320px;
   object-fit: cover;
 }
 
@@ -1389,255 +1018,6 @@ html.light .header-icon-btn .moon-icon {
   color: var(--text-muted);
 }
 
-/* ============ 方案一：工具风细节 ============ */
-html[data-style="tool"] .hero-title {
-  font-size: 40px;
-}
-
-html[data-style="tool"] .hero-image-frame img {
-  height: 320px;
-}
-
-/* ============ 方案二：工业 / 终端风细节 ============ */
-html[data-style="ops"] .brand-mark,
-html[data-style="ops"] .header-icon-btn,
-html[data-style="ops"] .search-box,
-html[data-style="ops"] .user-trigger,
-html[data-style="ops"] .category-btn,
-html[data-style="ops"] .goods-card,
-html[data-style="ops"] .service-strip,
-html[data-style="ops"] .user-dropdown {
-  border-radius: 0;
-}
-
-html[data-style="ops"] .site-nav {
-  gap: 0;
-}
-
-html[data-style="ops"] .nav-link {
-  border-radius: 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  border-bottom: 2px solid transparent;
-  padding: 8px 12px;
-}
-
-html[data-style="ops"] .nav-link.active {
-  border-bottom-color: #ff7a1a;
-  color: #ffffff;
-}
-
-html[data-style="ops"] .hero-kicker {
-  border-radius: 0;
-  border-color: #2f363e;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-
-html[data-style="ops"] .hero-title {
-  font-family: var(--font-mono);
-  font-size: 36px;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-}
-
-html[data-style="ops"] .hero-em {
-  color: #ff8a3d;
-}
-
-html[data-style="ops"] .hero-btn {
-  border-radius: 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-html[data-style="ops"] .hero-btn.btn-secondary {
-  background: transparent;
-  color: #f2f5f8;
-  border-color: #3a424b;
-}
-
-html[data-style="ops"] .hero-btn.btn-secondary:hover {
-  background: #1a1f24;
-  border-color: #55606b;
-}
-
-html[data-style="ops"] .hero-image-frame {
-  border-color: #2a3038;
-  border-radius: 0;
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
-}
-
-html[data-style="ops"] .hero-image-frame img {
-  height: 320px;
-}
-
-html[data-style="ops"] .hero-badge {
-  border-radius: 0;
-  border-color: #c9ced5;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
-}
-
-html[data-style="ops"] .hero-stat strong {
-  font-family: var(--font-mono);
-}
-
-html[data-style="ops"] .category-btn {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-html[data-style="ops"] .category-index {
-  color: var(--text-muted);
-}
-
-html[data-style="ops"] .section-title {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-html[data-style="ops"] .filter-tabs {
-  border-radius: 0;
-  border-color: var(--border-color);
-}
-
-html[data-style="ops"] .filter-btn {
-  border-radius: 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-
-html[data-style="ops"] .goods-card {
-  border-color: var(--border-strong);
-  box-shadow: 3px 3px 0 rgba(12, 14, 17, 0.1);
-}
-
-html[data-style="ops"] .goods-card:hover {
-  box-shadow: 5px 5px 0 rgba(12, 14, 17, 0.16);
-}
-
-html[data-style="ops"] .discount-tag,
-html[data-style="ops"] .stock-tag,
-html[data-style="ops"] .buy-btn,
-html[data-style="ops"] .service-icon {
-  border-radius: 0;
-}
-
-html[data-style="ops"] .buy-btn {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 11px;
-}
-
-html[data-style="ops"] .service-title {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 11px;
-}
-
-html[data-style="ops"] .site-footer {
-  border-top-color: var(--border-strong);
-}
-
-/* ============ 方案三：清爽电商风细节 ============ */
-html[data-style="shop"] .hero-title {
-  font-size: 46px;
-  letter-spacing: 0;
-}
-
-html[data-style="shop"] .hero-kicker {
-  background: rgba(255, 255, 255, 0.6);
-  border-color: var(--hero-border);
-  border-radius: 999px;
-}
-
-html[data-style="shop"] .hero-image-frame {
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
-}
-
-html[data-style="shop"] .hero-image-frame img {
-  height: 360px;
-}
-
-html[data-style="shop"] .hero-badge {
-  border-radius: var(--radius-md);
-  left: 18px;
-  bottom: 18px;
-}
-
-html[data-style="shop"] .section-title {
-  font-size: 26px;
-  letter-spacing: 0;
-}
-
-html[data-style="shop"] .goods-card {
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-html[data-style="shop"] .goods-card:hover {
-  box-shadow: var(--shadow-md);
-}
-
-html[data-style="shop"] .goods-name {
-  font-size: 17px;
-}
-
-html[data-style="shop"] .price-now {
-  font-family: var(--font-display);
-  font-size: 25px;
-  letter-spacing: 0;
-}
-
-html[data-style="shop"] .buy-btn {
-  border-radius: var(--radius-md);
-  padding: 0 14px;
-}
-
-html[data-style="shop"] .category-btn {
-  border-radius: 999px;
-  padding: 0 15px;
-}
-
-html[data-style="shop"] .category-index {
-  display: none;
-}
-
-html[data-style="shop"] .service-strip {
-  border-radius: var(--radius-lg);
-  background: #fffdf9;
-}
-
-html[data-style="shop"] .service-icon {
-  border-radius: 50%;
-}
-
-html.dark[data-style="shop"] .hero-kicker {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-html.dark[data-style="shop"] .service-strip {
-  background: #1c1814;
-}
-
-html.dark[data-style="ops"] .hero-btn.btn-secondary {
-  background: transparent;
-  color: #f2f5f8;
-  border-color: #3a424b;
-}
-
 /* ============ 响应式 ============ */
 @media (max-width: 1080px) {
   .goods-grid {
@@ -1660,9 +1040,7 @@ html.dark[data-style="ops"] .hero-btn.btn-secondary {
     padding: 36px 20px 40px;
   }
 
-  .hero-image-frame img,
-  html[data-style="shop"] .hero-image-frame img,
-  html[data-style="ops"] .hero-image-frame img {
+  .hero-image-frame img {
     height: 280px;
   }
 

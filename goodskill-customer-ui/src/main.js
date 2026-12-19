@@ -2,16 +2,14 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import './style.css'
-import { useUserStore } from './stores'
-import { initStyle } from './utils/styleTheme'
-
-initStyle()
+import { useUserStore, useThemeStore } from './stores'
 
 const app = createApp(App)
 
-// 检查登录状态
+// 检查登录状态与主题
 const { checkLoginStatus } = useUserStore()
 checkLoginStatus()
+useThemeStore().initTheme()
 
 // 注册全局错误处理
 app.config.errorHandler = (err, instance, info) => {
