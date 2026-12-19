@@ -120,7 +120,7 @@ ns         %     Task name
 
 | 镜像 | 版本 | 端口         | 用户名密码 |
 |---|---|------------|---|
-| Nacos | 3.2.1 | 18080      | nacos:nacos（控制台） |
+| Nacos | 3.2.1 | 18080（控制台）/ 8848（服务端） | nacos:nacos（控制台，默认关闭鉴权） |
 | Redis | latest | 6379       | 密码:123456 |
 | Kafka | 3.9.1 | 9092       | 无 |
 | Kafbat UI | latest | 38080:8080 | 无 |
@@ -131,7 +131,7 @@ ns         %     Task name
 | Kibana | 9.2.2 | 5601       | 无 |
 | RabbitMQ | latest | 5672 15672 | 无 |
 | PostgreSQL | pgvector/pgvector:pg15 | 5432       | goodskill:Password123 |
-| MinIO | latest | 9000       | root:password |
+| MinIO | latest | 19000（API，容器 9000）/ 19001（控制台） | root:password |
 | Seata | 2.0.0 | 7091 8091  | seata:seata（控制台） |
 | Grafana OTel LGTM | latest | 3000 (Grafana UI) / 4317 (OTLP gRPC) / 4318 (OTLP HTTP) | admin:admin（Grafana 控制台） |
 
@@ -146,17 +146,33 @@ ns         %     Task name
   mvn clean install -DskipTests
 ```
 
-* 默认端口启动nacos、redis、mysql、rabbitmq、kafka、zookeeper、elasticsearch、seataServer，或者使用docker-compose[^2]命令：
+* 启动中间件：推荐直接使用 docker-compose[^2] 启动全部依赖：
 
 ```bash
   docker-compose up -d
 ```
 
+  手动启动时，快速开始最少需要启动 `nacos`、`mysql`、`redis`、`rabbitmq`、`kafka`、`zookeeper`、`mongo`（订单服务 `OrderApplication` 依赖 MongoDB）；`elasticsearch`、`seata-server`、`minio`、`postgres-ai`、`grafana-lgtm` 按需启动。
+
 [^2]: 需要安装docker-desktop https://www.docker.com/products/docker-desktop/
 
-* 进入`goodskill-web/src/main/sql`目录，找到`seckill.sql`文件，在本地mysql数据库中建立`seckill`仓库并执行完成数据初始化操作
+* 初始化数据库：脚本位于 `goodskill-web/src/main/sql`，请按以下顺序执行：
 
-> ⚠️ docker-compose启动MySQL镜像时会自动执行初始化脚本，如已执行过上一步本步骤可跳过
+  1. `nacos_config.sql`：创建 Nacos 库 `gs_config`（Nacos 3.x 表结构），并预置公共配置 `goodskill-common-connection.yml`、`goodskill-common.yml`、网关动态路由 `goodskill-gateway-routes`，以及 Seata 命名空间 `bca6fe13-8ddd-4721-b753-022fe3beabd8` 下的 `seataServer.properties`、`service.vgroupMapping.my_test_tx_group`。
+  2. `seata_server.sql`：创建 Seata Server 使用的 `seata_server` 库及表（脚本可重复执行）。
+  3. `seckill.sql`：创建业务主库 `seckill` 与分库 `seckill_01`，初始化全部业务表及演示数据（脚本内已包含建库与 `USE seckill`）。
+  4. `procedure.sql`：在 `seckill` 库创建秒杀存储过程 `execute_seckill`（可选）。
+
+  手工执行示例：
+
+  ```bash
+  mysql -h127.0.0.1 -uroot -pPassword123 < goodskill-web/src/main/sql/nacos_config.sql
+  mysql -h127.0.0.1 -uroot -pPassword123 < goodskill-web/src/main/sql/seata_server.sql
+  mysql -h127.0.0.1 -uroot -pPassword123 < goodskill-web/src/main/sql/seckill.sql
+  mysql -h127.0.0.1 -uroot -pPassword123 < goodskill-web/src/main/sql/procedure.sql
+  ```
+
+> ⚠️ 使用 docker-compose 启动 MySQL 时会按 `01-nacos_config.sql` → `02-seata_server.sql` → `03-seckill.sql` → `04-procedure.sql` 的顺序自动执行上述脚本，无需再手工执行；如之前启动过旧版本 MySQL 容器，请先执行 `docker-compose down -v` 清理旧数据卷后重新启动，避免旧数据目录导致初始化脚本跳过。
 
 * 配置host
 
@@ -176,7 +192,7 @@ ns         %     Task name
  127.0.0.1       www.goodskill.com
 ```
 
-* 在Nacos配置中心中添加DataId为`goodskill-common-connection.yml`（中间件公共配置）、`goodskill-common.yml`（服务公共配置）的公共配置，Group为`DEFAULT_GROUP`，具体内容可参考项目根目录中的`goodskill-common-connection.yml`、`goodskill-common.yml`文件
+* Nacos 配置检查：使用 docker-compose 启动时，`nacos_config.sql` 已把以下配置写入 `gs_config` 库，无需手工创建；如使用已有 Nacos 实例，请确认 `DEFAULT_GROUP` 下存在 `goodskill-common-connection.yml`（中间件公共配置，参考根目录同名文件）、`goodskill-common.yml`（服务公共配置，参考根目录同名文件）、`goodskill-gateway-routes`（网关动态路由 JSON），以及命名空间 `bca6fe13-8ddd-4721-b753-022fe3beabd8`、`SEATA_GROUP` 下的 `seataServer.properties` 和 `service.vgroupMapping.my_test_tx_group`。Nacos 控制台地址为 `http://localhost:18080`，服务端地址为 `nacos:8848`（需按上文配置 host）。
 
 * main方法运行`OrderApplication`类(订单服务)
 
@@ -232,7 +248,7 @@ curl --location --request POST 'http://www.goodskill.com:8080/limit' \
 
 在快速开始部分基础上增加以下步骤即可启动一个完整项目
 
-* 进入`goodskill-gateway`模块，通过`GatewayBootApplication`类main方法启动服务网关，统一通过网关访问各个服务
+* 进入`goodskill-gateway`模块，通过`GatewayBootApplication`类main方法启动服务网关，统一通过网关访问各个服务。其中 `goodskill-admin`、`goodskill-common`、`goodskill-ai` 路由在网关 `application.yml` 中静态配置，其余路由由 `nacos_config.sql` 预置的 `goodskill-gateway-routes` 动态下发：
 
 | 访问路径 | 对应服务 |
 |---|---|
@@ -400,9 +416,11 @@ hub.docker被墙，国内可使用阿里云镜像加速器，具体操作见 [�
 
 | 表 | 数据库 | 是否分库 | 分库字段 | 是否分表 | 分表字段 |
 |---|---|---|---|---|---|
-| success_killed | MySQL | 是（同一服务器中，分为seckill和seckill_01两个库） | seckill_id | 是（分为success_killed_0,success_kill_1两张表） | user_phone |
+| success_killed | MySQL | 是（同一服务器中，分为seckill和seckill_01两个库） | seckill_id | 是（分为success_killed_0、success_killed_1两张表） | user_phone |
 
 > 📢 其他表均未分库分表，默认使用seckill作为主库
+>
+> 说明：`seckill.sql` 会同时初始化 `seckill.success_killed_0/1` 与 `seckill_01.success_killed_0/1` 四张分表。当前 `goodskill-seckill-provider/goodskill-service` 默认注释了 ShardingSphere 数据源配置、直接连接 `seckill` 库；如需启用分库分表，放开 `application.yml` 中的 ShardingSphere 配置并启用 `sharding-sphere.yml` 即可。
 
 ### API接口说明
 

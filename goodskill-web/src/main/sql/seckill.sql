@@ -15,6 +15,10 @@ Date: 2018-08-19 22:50:02
 SET NAMES 'utf8';
 SET FOREIGN_KEY_CHECKS=0;
 
+-- 初始化主库 seckill，后续统一使用 seckill 库
+CREATE DATABASE IF NOT EXISTS `seckill` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE `seckill`;
+
 -- ----------------------------
 -- Table structure for goods
 -- ----------------------------
@@ -44,6 +48,7 @@ INSERT INTO seckill.goods (goods_id, photo_url, name, price, create_time, introd
 -- ----------------------------
 -- Table structure for permission
 -- ----------------------------
+DROP TABLE IF EXISTS `permission`;
 create table permission
 (
     permission_id        int unsigned auto_increment
@@ -317,6 +322,7 @@ ADD COLUMN `server_ip` VARCHAR(200) NULL AFTER `create_time`,
 ADD COLUMN `user_ip` VARCHAR(200) NULL AFTER `server_ip`,
 ADD COLUMN `user_id` VARCHAR(45) NULL AFTER `user_ip`;
 
+DROP TABLE IF EXISTS `undo_log`;
 CREATE TABLE `undo_log` (
                             `id` bigint(20) NOT NULL AUTO_INCREMENT,
                             `branch_id` bigint(20) NOT NULL,
@@ -331,9 +337,10 @@ CREATE TABLE `undo_log` (
                             UNIQUE KEY `ux_undo_log` (`xid`,`branch_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8;
 
-create schema seckill_01 collate utf8mb4_0900_ai_ci;
+create schema if not exists seckill_01 collate utf8mb4_0900_ai_ci;
 
-create table success_killed_0
+DROP TABLE IF EXISTS seckill.success_killed_0;
+create table seckill.success_killed_0
 (
 	seckill_id bigint not null comment '秒杀商品',
 	user_phone varchar(20) not null comment '用户手机号',
@@ -347,9 +354,10 @@ create table success_killed_0
 comment '秒杀成功明细表' charset=utf8;
 
 create index idx_create_time
-	on success_killed_0 (create_time);
+	on seckill.success_killed_0 (create_time);
 
-create table success_killed_1
+DROP TABLE IF EXISTS seckill.success_killed_1;
+create table seckill.success_killed_1
 (
 	seckill_id bigint not null comment '秒杀商品',
 	user_phone varchar(20) not null comment '用户手机号',
@@ -363,8 +371,9 @@ create table success_killed_1
 comment '秒杀成功明细表' charset=utf8;
 
 create index idx_create_time
-	on success_killed_1 (create_time);
+	on seckill.success_killed_1 (create_time);
 
+DROP TABLE IF EXISTS seckill_01.success_killed_0;
 create table seckill_01.success_killed_0
 (
 	seckill_id bigint not null comment '秒杀商品',
@@ -381,6 +390,7 @@ comment '秒杀成功明细表' charset=utf8;
 create index idx_create_time
 	on seckill_01.success_killed_0 (create_time);
 
+DROP TABLE IF EXISTS seckill_01.success_killed_1;
 create table seckill_01.success_killed_1
 (
 	seckill_id bigint not null comment '秒杀商品',
@@ -396,101 +406,3 @@ comment '秒杀成功明细表' charset=utf8;
 
 create index idx_create_time
 	on seckill_01.success_killed_1 (create_time);
-
-CREATE TABLE gs_sys.`undo_log` (
-                            `id` bigint(20) NOT NULL AUTO_INCREMENT,
-                            `branch_id` bigint(20) NOT NULL,
-                            `xid` varchar(100) NOT NULL,
-                            `context` varchar(128) NOT NULL,
-                            `rollback_info` longblob NOT NULL,
-                            `log_status` int(11) NOT NULL,
-                            `log_created` datetime NOT NULL,
-                            `log_modified` datetime NOT NULL,
-                            `ext` varchar(100) DEFAULT NULL,
-                            PRIMARY KEY (`id`),
-                            UNIQUE KEY `ux_undo_log` (`xid`,`branch_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8;
-
-alter table seckill.`user`
-    add avatar varchar(500) null comment '用户头像url';
-
-
-create schema seata_server;
-use seata_server;
--- -------------------------------- The script used when storeMode is 'db' --------------------------------
--- the table to store GlobalSession data
-CREATE TABLE IF NOT EXISTS `global_table`
-(
-    `xid`                       VARCHAR(128) NOT NULL,
-    `transaction_id`            BIGINT,
-    `status`                    TINYINT      NOT NULL,
-    `application_id`            VARCHAR(32),
-    `transaction_service_group` VARCHAR(32),
-    `transaction_name`          VARCHAR(128),
-    `timeout`                   INT,
-    `begin_time`                BIGINT,
-    `application_data`          VARCHAR(2000),
-    `gmt_create`                DATETIME,
-    `gmt_modified`              DATETIME,
-    PRIMARY KEY (`xid`),
-    KEY `idx_status_gmt_modified` (`status` , `gmt_modified`),
-    KEY `idx_transaction_id` (`transaction_id`)
-) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4;
-
--- the table to store BranchSession data
-CREATE TABLE IF NOT EXISTS `branch_table`
-(
-    `branch_id`         BIGINT       NOT NULL,
-    `xid`               VARCHAR(128) NOT NULL,
-    `transaction_id`    BIGINT,
-    `resource_group_id` VARCHAR(32),
-    `resource_id`       VARCHAR(256),
-    `branch_type`       VARCHAR(8),
-    `status`            TINYINT,
-    `client_id`         VARCHAR(64),
-    `application_data`  VARCHAR(2000),
-    `gmt_create`        DATETIME(6),
-    `gmt_modified`      DATETIME(6),
-    PRIMARY KEY (`branch_id`),
-    KEY `idx_xid` (`xid`)
-) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4;
-
--- the table to store lock data
-CREATE TABLE IF NOT EXISTS `lock_table`
-(
-    `row_key`        VARCHAR(128) NOT NULL,
-    `xid`            VARCHAR(128),
-    `transaction_id` BIGINT,
-    `branch_id`      BIGINT       NOT NULL,
-    `resource_id`    VARCHAR(256),
-    `table_name`     VARCHAR(32),
-    `pk`             VARCHAR(36),
-    `status`         TINYINT      NOT NULL DEFAULT '0' COMMENT '0:locked ,1:rollbacking',
-    `gmt_create`     DATETIME,
-    `gmt_modified`   DATETIME,
-    PRIMARY KEY (`row_key`),
-    KEY `idx_status` (`status`),
-    KEY `idx_branch_id` (`branch_id`),
-    KEY `idx_xid` (`xid`)
-) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4;
-
-CREATE TABLE IF NOT EXISTS `distributed_lock`
-(
-    `lock_key`       CHAR(20) NOT NULL,
-    `lock_value`     VARCHAR(20) NOT NULL,
-    `expire`         BIGINT,
-    primary key (`lock_key`)
-) ENGINE = InnoDB
-  DEFAULT CHARSET = utf8mb4;
-
-INSERT INTO `distributed_lock` (lock_key, lock_value, expire) VALUES ('AsyncCommitting', ' ', 0);
-INSERT INTO `distributed_lock` (lock_key, lock_value, expire) VALUES ('RetryCommitting', ' ', 0);
-INSERT INTO `distributed_lock` (lock_key, lock_value, expire) VALUES ('RetryRollbacking', ' ', 0);
-INSERT INTO `distributed_lock` (lock_key, lock_value, expire) VALUES ('TxTimeoutCheck', ' ', 0);
-
-
-
-

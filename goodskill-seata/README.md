@@ -1,4 +1,5 @@
 # seata分布式事务测试方法
+- 若使用仓库根目录的 `goodskill-web/src/main/sql/nacos_config.sql` 初始化 Nacos，已预置命名空间 `bca6fe13-8ddd-4721-b753-022fe3beabd8` 及 `seataServer.properties`、`service.vgroupMapping.my_test_tx_group` 配置，可跳过下面两步手工配置；使用已有 Nacos 实例时按以下步骤手动添加：
 - 在nacos控制台新增命名空间，指定id为`bca6fe13-8ddd-4721-b753-022fe3beabd8`
 - 在新创建的命名空间下新增dataId `seataServer.properties`并使用以下配置（group需配置为SEATA_GROUP）
   ```
@@ -54,11 +55,10 @@
   docker-compose up -d seata-server
   ```
   **注意**:修改environment SEATA_IP ，不配置则默认使用容器ip，会导致服务连不上seata server
-- 参考官方建表语句初始化seata_server数据库
-- 在nacos控制台中增加以下配置（group需配置为SEATA_GROUP，dataId为对应key，配置文件内容为value）
+- 初始化seata_server数据库（执行 `goodskill-web/src/main/sql/seata_server.sql` 即可，`nacos_config.sql` 已预置 Seata 命名空间下的 `store.mode=db` 配置）
+- 使用已有 Nacos 实例时，需在命名空间 `bca6fe13-8ddd-4721-b753-022fe3beabd8`、Group `SEATA_GROUP` 下增加以下配置（dataId为对应key，配置文件内容为value）
   ```
   service.vgroupMapping.my_test_tx_group=default
-  store.mode=file
   ```
   可参考Seata官方Nacos配置文档:[http://seata.io/zh-cn/docs/user/configuration/nacos.html](http://seata.io/zh-cn/docs/user/configuration/nacos.html)
 - 按顺序启动GoodsKillServiceApplication、GoodskillSeataApplication（注意开启seata事务，配置seata.enabled=true），控制台不报error则启动成功

@@ -16,7 +16,7 @@ services:
     environment:
       - PREFER_HOST_MODE=hostname
       - MODE=standalone
-      - NACOS_AUTH_ENABLE=true
+      - NACOS_AUTH_ENABLE=false
       - NACOS_AUTH_TOKEN=MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6MQ==
       - NACOS_AUTH_IDENTITY_KEY=nacos
       - NACOS_AUTH_IDENTITY_VALUE=nacos
@@ -191,7 +191,10 @@ services:
       --collation-server=utf8mb4_0900_ai_ci
       --lower-case-table-names=1
     volumes:
-      - ./goodskill-web/src/main/sql:/docker-entrypoint-initdb.d/
+      - ./goodskill-web/src/main/sql/nacos_config.sql:/docker-entrypoint-initdb.d/01-nacos_config.sql:ro
+      - ./goodskill-web/src/main/sql/seata_server.sql:/docker-entrypoint-initdb.d/02-seata_server.sql:ro
+      - ./goodskill-web/src/main/sql/seckill.sql:/docker-entrypoint-initdb.d/03-seckill.sql:ro
+      - ./goodskill-web/src/main/sql/procedure.sql:/docker-entrypoint-initdb.d/04-procedure.sql:ro
     environment:
       MYSQL_ROOT_PASSWORD: "Password123"
       MYSQL_DATABASE: "seckill"
@@ -234,7 +237,7 @@ services:
     environment:
       # 注册到nacos上的ip。客户端将通过该ip访问seata服务。
       # 注意公网ip和内网ip的差异。
-      - SEATA_IP=192.168.0.100
+      - SEATA_IP=${SEATA_IP:-127.0.0.1}
       - SEATA_PORT=8091
     #      - STORE_MODE=db
     #      - SEATA_CONFIG_NAME=file:/root/seata-config/registry.conf

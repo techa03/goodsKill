@@ -1,3 +1,7 @@
+USE `seckill`;
+
+DROP PROCEDURE IF EXISTS `execute_seckill`;
+
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `execute_seckill`(IN v_seckill_id BIGINT, IN v_phone BIGINT,
    IN v_kill_time TIMESTAMP,IN v_server_ip VARCHAR(200), OUT r_result INT)
