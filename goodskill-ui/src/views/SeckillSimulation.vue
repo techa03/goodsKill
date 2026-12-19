@@ -22,7 +22,7 @@ const seckillStrategies = [
   { value: 'redisReactiveMongo', label: 'Redis响应式+Mongo' },
   { value: 'rabbitmq', label: 'RabbitMQ消息队列' },
   { value: 'limit', label: 'Sentinel限流' },
-  { value: 'atomicWithCanal', label: 'Atomic+Canal' }
+  { value: 'atomicWithCanal', label: '本地原子扣减（Canal已停用）' }
 ]
 
 // 状态管理

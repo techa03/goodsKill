@@ -13,6 +13,8 @@ services:
 
   nacos:
     container_name: nacos
+    depends_on:
+      - mysql
     environment:
       - PREFER_HOST_MODE=hostname
       - MODE=standalone
@@ -35,6 +37,7 @@ services:
       - somenetwork
 
   prometheus:
+    profiles: ["full"]
     container_name: prometheus
     image: prom/prometheus:latest
     command:
@@ -52,6 +55,7 @@ services:
       - somenetwork
 
   nginx:
+    profiles: ["full"]
     image: nginx
     container_name: nginx
     volumes:
@@ -72,6 +76,7 @@ services:
       - somenetwork
 
   kafka:
+    profiles: ["full"]
     image: apache/kafka:3.9.1
     hostname: kafka
     container_name: kafka
@@ -99,6 +104,7 @@ services:
       - somenetwork
 
   kafbat-ui:
+    profiles: ["full"]
     image: ghcr.io/kafbat/kafka-ui:latest
     container_name: kafbat-ui
     ports:
@@ -127,6 +133,7 @@ services:
     command: [ "redis-server", "--appendonly", "yes", "--requirepass", "123456" ]
 
   redisinsight:
+    profiles: ["full"]
     image: redislabs/redisinsight:latest
     container_name: redisinsight
     restart: always
@@ -138,6 +145,7 @@ services:
       - somenetwork
 
   elasticsearch:
+    profiles: ["full"]
     image: elasticsearch:9.2.2
     container_name: elasticsearch
     environment:
@@ -156,6 +164,7 @@ services:
       - somenetwork
 
   kibana:
+    profiles: ["full"]
     image: kibana:9.2.2
     container_name: kibana
     depends_on:
@@ -168,6 +177,7 @@ services:
       - somenetwork
 
   logstash:
+    profiles: ["full"]
     image: logstash:9.2.2
     container_name: logstash
     volumes:
@@ -210,6 +220,7 @@ services:
       - somenetwork
 
   postgres-ai:
+    profiles: ["full"]
     image: pgvector/pgvector:pg15
     container_name: postgres-ai
     restart: always
@@ -225,6 +236,7 @@ services:
       - somenetwork
 
   seata-server:
+    profiles: ["full"]
     image: seataio/seata-server:2.0.0
     container_name: seata-server
     hostname: seata-server
@@ -244,6 +256,7 @@ services:
       - somenetwork
 
   minio:
+    profiles: ["full"]
     container_name: minio
     image: bitnami/minio:latest
     ports:
@@ -258,11 +271,93 @@ services:
       - somenetwork
 
   grafana-lgtm:
+    profiles: ["full"]
     image: grafana/otel-lgtm:latest
     ports:
       - "3000:3000"
       - "4317:4317"
       - "4318:4318"
+    networks:
+      - somenetwork
+
+  # ===== 最小演示应用（docker compose --profile demo up -d --build） =====
+  goodskill-seckill:
+    profiles: ["demo"]
+    container_name: goodskill-seckill
+    build:
+      context: ./goodskill-seckill-provider
+      dockerfile: Dockerfile
+    depends_on:
+      - mysql
+      - nacos
+      - redis
+      - zookeeper
+      - rabbitmq-management
+      - mongo
+    ports:
+      - "54870:54870"
+    restart: on-failure:10
+    networks:
+      - somenetwork
+
+  goodskill-web:
+    profiles: ["demo"]
+    container_name: goodskill-web
+    build:
+      context: ./goodskill-web
+      dockerfile: Dockerfile
+    depends_on:
+      - nacos
+      - redis
+      - zookeeper
+      - rabbitmq-management
+    ports:
+      - "8080:8080"
+    restart: on-failure:10
+    networks:
+      - somenetwork
+
+  goodskill-order:
+    profiles: ["demo"]
+    container_name: goodskill-order
+    build:
+      context: ./goodskill-order-provider/goodskill-order-service
+      dockerfile: Dockerfile
+    depends_on:
+      - nacos
+      - mongo
+      - rabbitmq-management
+    restart: on-failure:10
+    networks:
+      - somenetwork
+
+  goodskill-auth:
+    profiles: ["demo"]
+    container_name: goodskill-auth
+    build:
+      context: ./goodskill-auth/auth-service
+      dockerfile: Dockerfile
+    depends_on:
+      - mysql
+      - nacos
+      - redis
+    ports:
+      - "19081:19081"
+    restart: on-failure:10
+    networks:
+      - somenetwork
+
+  goodskill-gateway:
+    profiles: ["demo"]
+    container_name: goodskill-gateway
+    build:
+      context: ./goodskill-gateway
+      dockerfile: Dockerfile
+    depends_on:
+      - nacos
+    ports:
+      - "80:80"
+    restart: on-failure:10
     networks:
       - somenetwork
 

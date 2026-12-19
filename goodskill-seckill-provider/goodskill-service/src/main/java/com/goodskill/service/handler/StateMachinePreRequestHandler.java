@@ -20,11 +20,14 @@ public class StateMachinePreRequestHandler extends AbstractPreRequestHandler {
         if (!stateMachineService.feedMachine(Events.ACTIVITY_RESET, request.getSeckillId())) {
             throw new RuntimeException("活动尚未结束，请等待活动结束后再次操作");
         }
-        stateMachineService.feedMachine(Events.ACTIVITY_START, request.getSeckillId());
+        if (!stateMachineService.feedMachine(Events.ACTIVITY_START, request.getSeckillId())) {
+            throw new RuntimeException("秒杀活动启动失败");
+        }
     }
 
     @Override
     public int getOrder() {
-        return 2;
+        // 状态机重置必须在库存/缓存重置之前执行，避免状态机校验失败时 DB 库存已被重置的半成功
+        return -1;
     }
 }

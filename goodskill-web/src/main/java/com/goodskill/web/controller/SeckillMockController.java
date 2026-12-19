@@ -187,13 +187,13 @@ public class SeckillMockController {
     }
 
     /**
-     * canal测试方法说明：启动goodskill-canal模块下的CanalClientApplication类即可，canal使用默认配置。注意要先启动canal-server，并使用tcp模式
-     * 秒杀结束后会在控台输出日志
+     * 场景十一：本地原子扣减（ConcurrentHashMap + synchronized 锁单个秒杀活动）。
+     * 说明：goodskill-canal 模块已停用，本场景不再依赖 Canal binlog 监听，秒杀结果直接写库，
+     * 仅用于演示本地锁方案，不再演示 Canal。
      *
      * @param dto 秒杀活动
-     * @see com.goodskill.web.stream.consumer.SeckillMockCanalResponseListener 为对应的消息接受者
      */
-    @Operation(summary = "秒杀场景十一(数据库原子性更新+canal 数据库binlog日志监听秒杀结果)")
+    @Operation(summary = "秒杀场景十一(本地原子扣减，Canal 演示已停用)")
     @PostMapping("/atomicWithCanal")
     public Result atomicWithCanal(@RequestBody @Valid SeckillWebMockRequestDTO dto) {
         Long l = processSeckill(dto, ATOMIC_CANAL);

@@ -8,16 +8,18 @@ export default defineConfig({
     vue(),
     viteMockServe({
       mockPath: './src/mock',
-      localEnabled: true,
+      enable: false,
+      localEnabled: false,
       prodEnabled: false
     })
   ],
   server: {
     host: '0.0.0.0',
     port: 5174,
+    strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost',
+        target: 'http://127.0.0.1:80',
         changeOrigin: true,
         secure: false
       }

@@ -83,11 +83,11 @@
         <div class="flex flex-col space-y-2 text-sm">
           <div class="flex justify-between">
             <span class="text-gray-600">用户名:</span>
-            <span class="font-medium">admin</span>
+            <span class="font-medium">admin123</span>
           </div>
           <div class="flex justify-between">
             <span class="text-gray-600">密码:</span>
-            <span class="font-medium">123456</span>
+            <span class="font-medium">aa123456</span>
           </div>
         </div>
       </div>

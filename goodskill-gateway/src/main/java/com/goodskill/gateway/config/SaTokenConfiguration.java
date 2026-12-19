@@ -57,14 +57,25 @@ public class SaTokenConfiguration {
                 .setError(e -> {
                     log.error("---------- sa全局异常, 路径:{}, 错误:{}",
                         SaReactorSyncHolder.getExchange().getRequest().getPath(), e.getMessage());
-                    // 检查是否是token无效错误
-                    if (e.getMessage().contains("token 无效") || e.getMessage().contains("未提供token") || e.getMessage().contains("token已过期")) {
+                    if (isUnauthorizedError(e)) {
                         // 设置HTTP 401状态码
                         SaReactorSyncHolder.getExchange().getResponse().setStatusCode(org.springframework.http.HttpStatus.UNAUTHORIZED);
                         return SaResult.error(e.getMessage());
                     }
                     return SaResult.error(e.getMessage());
                 });
+    }
+
+    private static boolean isUnauthorizedError(Throwable e) {
+        String message = e.getMessage();
+        if (message == null) {
+            return false;
+        }
+        return message.contains("token 无效")
+                || message.contains("未提供token")
+                || message.contains("token已过期")
+                || message.contains("token 已过期")
+                || message.contains("未能读取到有效 token");
     }
 
 

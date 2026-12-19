@@ -105,4 +105,25 @@ class RedissonStrategyTest {
         // 验证即使异常也会释放锁
         verify(rLock).unlock();
     }
+
+    /**
+     * 测试：获取锁失败时不执行秒杀，也不调用 unlock
+     */
+    @Test
+    void shouldNotExecuteOrUnlockWhenLockAcquisitionFails() {
+        long seckillId = 4L;
+        SeckillMockRequestDTO requestDto = new SeckillMockRequestDTO();
+        requestDto.setSeckillId(seckillId);
+        requestDto.setPhoneNumber("13800138003");
+        requestDto.setTaskId("task-004");
+
+        when(redissonClient.getLock(String.valueOf(seckillId))).thenReturn(rLock);
+        doThrow(new RuntimeException("lock failed")).when(rLock).lock();
+
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
+                () -> redissonStrategy.execute(requestDto));
+
+        verifyNoInteractions(seckillExecutor);
+        verify(rLock, never()).unlock();
+    }
 }
