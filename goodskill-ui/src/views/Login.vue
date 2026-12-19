@@ -53,30 +53,45 @@ const handleLogin = async () => {
 </script>
 
 <template>
-  <div class="login-container">
-    <div class="login-backdrop"></div>
-    <div class="login-content">
-      <div class="brand-section">
-        <div class="logo-circle">
-          <i class="fas fa-bolt logo-icon"></i>
+  <div class="login-page">
+    <aside class="login-aside">
+      <div class="aside-top">
+        <div class="brand">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </span>
+          <span class="brand-kicker">GOODSKILL ADMIN</span>
         </div>
-        <h1>GoodsKill</h1>
-        <p class="subtitle">高性能秒杀后台管理系统</p>
+        <h1 class="aside-title">GoodsKill</h1>
+        <p class="aside-subtitle">高性能秒杀后台管理系统</p>
+        <p class="aside-desc">统一管理商品、订单、用户与秒杀策略，支撑高并发场景下的运营与演练。</p>
       </div>
+      <div class="aside-bottom">
+        <div class="aside-status">
+          <span class="status-dot"></span>
+          <span>系统服务运行正常</span>
+        </div>
+        <div class="aside-meta">v1.0.0 · 2026</div>
+      </div>
+    </aside>
 
+    <main class="login-main">
       <div class="login-card">
         <div class="card-header">
-          <h2>欢迎回来</h2>
-          <p>请输入您的账号密码进行登录</p>
+          <h2>登录后台</h2>
+          <p>请输入管理员账号和密码</p>
         </div>
 
         <form @submit.prevent="handleLogin" class="login-form">
-          <div class="form-group" :class="{ 'focused': isFocused.username || username }">
+          <div class="form-group">
             <label for="username">用户名</label>
-            <div class="input-wrapper">
-              <div class="icon-container">
-                <i class="fas fa-user input-icon"></i>
-              </div>
+            <div class="input-box" :class="{ focused: isFocused.username }">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
               <input
                 type="text"
                 id="username"
@@ -85,16 +100,18 @@ const handleLogin = async () => {
                 @blur="isFocused.username = false"
                 :disabled="loading"
                 autocomplete="username"
+                placeholder="请输入用户名"
               />
             </div>
           </div>
 
-          <div class="form-group" :class="{ 'focused': isFocused.password || password }">
+          <div class="form-group">
             <label for="password">密码</label>
-            <div class="input-wrapper">
-              <div class="icon-container">
-                <i class="fas fa-lock input-icon"></i>
-              </div>
+            <div class="input-box" :class="{ focused: isFocused.password }">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
               <input
                 type="password"
                 id="password"
@@ -103,410 +120,426 @@ const handleLogin = async () => {
                 @blur="isFocused.password = false"
                 :disabled="loading"
                 autocomplete="current-password"
+                placeholder="请输入密码"
               />
             </div>
           </div>
 
           <div v-if="errorMessage" class="error-banner">
-            <i class="fas fa-exclamation-triangle"></i>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
             <span>{{ errorMessage }}</span>
           </div>
 
-          <button
-            type="submit"
-            class="submit-btn"
-            :disabled="loading"
-          >
+          <button type="submit" class="submit-btn" :disabled="loading">
             <span v-if="!loading">登 录</span>
-            <div v-else class="spinner"></div>
+            <span v-else class="spinner"></span>
           </button>
         </form>
 
         <div class="card-footer">
-          <p>© 2026 GoodSkill Admin. All rights reserved.</p>
+          <p>© 2026 GoodsKill Admin. All rights reserved.</p>
         </div>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-.login-container {
+.login-page {
   width: 100vw;
   height: 100vh;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #0f172a;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg-primary);
+  font-family: var(--font-sans);
   overflow: hidden;
-  position: relative;
 }
 
-.login-backdrop {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background:
-    radial-gradient(circle at 15% 50%, rgba(79, 70, 229, 0.15) 0%, transparent 25%),
-    radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.15) 0%, transparent 25%);
-  z-index: 1;
-}
-
-.login-backdrop::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-
-.login-content {
+/* 左侧品牌区 */
+.login-aside {
+  width: 44%;
+  max-width: 560px;
+  min-width: 380px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  padding: 48px 44px;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.aside-top {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  display: flex;
   align-items: center;
-  gap: 80px;
-  z-index: 10;
-  max-width: 1200px;
-  width: 90%;
+  gap: 10px;
+  margin-bottom: 44px;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
 }
 
-/* Brand Section */
-.brand-section {
-  color: white;
-  text-align: left;
-  animation: slideInLeft 0.8s ease-out;
-  display: none; /* Hidden on mobile by default */
+.brand-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--text-tertiary);
 }
 
-@media (min-width: 1024px) {
-  .brand-section {
-    display: block;
-    width: 400px;
-  }
+.aside-title {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
-.logo-circle {
-  width: 64px;
-  height: 64px;
-  background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%);
-  border-radius: 16px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 24px;
-  box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+.aside-subtitle {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0 0 18px;
 }
 
-.logo-icon {
-  font-size: 32px;
-  color: white;
-}
-
-.brand-section h1 {
-  font-size: 48px;
-  font-weight: 800;
-  margin: 0 0 16px 0;
-  letter-spacing: -1px;
-  background: linear-gradient(to right, #ffffff, #cbd5e1);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.subtitle {
-  font-size: 18px;
-  color: #94a3b8;
-  line-height: 1.6;
+.aside-desc {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-tertiary);
   margin: 0;
+  max-width: 360px;
 }
 
-/* Login Card */
+.aside-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--sidebar-border);
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.aside-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success-color);
+}
+
+.aside-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* 右侧表单区 */
+.login-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  overflow-y: auto;
+}
+
 .login-card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px);
-  padding: 48px;
-  border-radius: 24px;
   width: 100%;
-  max-width: 440px;
-  box-shadow:
-    0 20px 25px -5px rgba(0, 0, 0, 0.1),
-    0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  animation: slideInUp 0.8s ease-out;
-  position: relative;
-  overflow: hidden;
-}
-
-.login-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: linear-gradient(90deg, #4f46e5, #ec4899);
+  max-width: 380px;
+  padding: 28px;
+  background: var(--bg-card, var(--bg-secondary));
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .card-header {
-  margin-bottom: 40px;
+  margin-bottom: 26px;
 }
 
 .card-header h2 {
-  font-size: 28px;
+  font-family: var(--font-display);
+  font-size: 22px;
   font-weight: 700;
-  color: #1e293b;
-  margin: 0 0 8px 0;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
 }
 
 .card-header p {
-  color: #64748b;
-  font-size: 14px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  margin: 0;
 }
 
-/* Form Styles */
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-}
-
-.form-group {
-  position: relative;
+  gap: 16px;
 }
 
 .form-group label {
   display: block;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
-  color: #334155;
-  margin-bottom: 8px;
-  transition: color 0.2s;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
 }
 
-.form-group.focused label {
-  color: #4f46e5;
-}
-
-.input-wrapper {
-  display: flex;
-  align-items: stretch;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all 0.2s ease;
-}
-
-.form-group.focused .input-wrapper {
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
-}
-
-.icon-container {
-  width: 56px;
+.input-box {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background-color: #f1f5f9;
-  border-right: 1px solid #e2e8f0;
-  transition: all 0.2s ease;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.form-group.focused .icon-container {
-  background-color: #eef2ff;
-  border-right-color: #c7d2fe;
+.input-box.focused {
+  border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .input-icon {
-  color: #94a3b8;
-  font-size: 18px;
-  width: 20px;
-  height: 20px;
-  transition: color 0.2s;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
 }
 
-.form-group.focused .input-icon {
-  color: #4f46e5;
+.input-box.focused .input-icon {
+  color: var(--accent-primary);
 }
 
-input {
+.input-box input {
   flex: 1;
-  padding: 0 20px;
-  font-size: 15px;
+  min-width: 0;
+  height: 100%;
   border: none;
-  background-color: #ffffff;
-  color: #1e293b;
-  transition: all 0.2s ease;
   outline: none;
-  height: 56px;
-  line-height: 56px;
-  box-sizing: border-box;
-  -webkit-appearance: none;
-  appearance: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
 }
 
-/* 修复浏览器自动填充样式的背景色问题 */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px #f8fafc inset !important;
-  -webkit-text-fill-color: #1e293b !important;
+.input-box input::placeholder {
+  color: var(--text-tertiary);
+  opacity: 0.75;
+}
+
+.input-box input:-webkit-autofill,
+.input-box input:-webkit-autofill:hover,
+.input-box input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 30px var(--input-bg) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
-input:focus:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 30px white inset !important;
-}
-
-input:focus {
-  background-color: white;
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
-}
-
-input::placeholder {
-  color: #cbd5e1;
-}
-
-/* Error Banner */
 .error-banner {
-  background-color: #fef2f2;
-  border: 1px solid #fee2e2;
-  color: #ef4444;
-  padding: 12px 16px;
-  border-radius: 8px;
-  font-size: 13px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  animation: shake 0.4s ease-in-out;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--danger-light);
+  border: 1px solid var(--danger-color);
+  border-radius: var(--radius-sm);
+  color: var(--danger-color);
+  font-size: 12px;
 }
 
-/* Button */
 .submit-btn {
-  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-  color: white;
+  height: 40px;
+  margin-top: 4px;
   border: none;
-  border-radius: 12px;
-  padding: 16px;
-  font-size: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-size: 14px;
   font-weight: 600;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 8px;
-  position: relative;
-  overflow: hidden;
-  height: 54px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background var(--transition-fast);
 }
 
 .submit-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.5);
-  background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%);
-}
-
-.submit-btn:active:not(:disabled) {
-  transform: translateY(0);
+  background: var(--accent-hover);
 }
 
 .submit-btn:disabled {
-  opacity: 0.7;
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
 .spinner {
-  width: 24px;
-  height: 24px;
-  border: 3px solid rgba(255, 255, 255, 0.3);
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
   border-radius: 50%;
-  border-top-color: white;
-  animation: spin 0.8s linear infinite;
-}
-
-.card-footer {
-  margin-top: 32px;
-  text-align: center;
-}
-
-.card-footer p {
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-/* Animations */
-@keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-40px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes slideInUp {
-  from { opacity: 0; transform: translateY(40px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
+  animation: spin 0.7s linear infinite;
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-/* Responsive */
-@media (max-width: 640px) {
-  .login-card {
-    padding: 32px 24px;
-    max-width: 100%;
-    border-radius: 20px 20px 0 0;
-    position: absolute;
-    bottom: 0;
-    margin: 0;
-    animation: slideInUp 0.5s ease-out;
+.card-footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
+}
+
+.card-footer p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+}
+
+/* ===== 运维 / 终端风 ===== */
+html[data-style="ops"] .login-aside {
+  background: #111417;
+  border-right-color: #23282e;
+}
+
+html[data-style="ops"] .login-aside .brand-mark {
+  border-radius: 2px;
+}
+
+html[data-style="ops"] .login-aside .brand-kicker {
+  color: #7f8b97;
+}
+
+html[data-style="ops"] .login-aside .aside-title,
+html[data-style="ops"] .login-aside .aside-subtitle {
+  color: #f2f5f8;
+}
+
+html[data-style="ops"] .login-aside .aside-desc {
+  color: #9aa5b1;
+}
+
+html[data-style="ops"] .login-aside .aside-bottom {
+  border-top-color: #23282e;
+  color: #7f8b97;
+}
+
+html[data-style="ops"] .login-aside .aside-status {
+  color: #c5ced8;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+html[data-style="ops"] .login-aside .status-dot {
+  border-radius: 1px;
+  background: #3ddc84;
+}
+
+html[data-style="ops"] .login-aside .aside-desc,
+html[data-style="ops"] .login-aside .brand-kicker,
+html[data-style="ops"] .login-aside .aside-meta {
+  font-family: var(--font-mono);
+}
+
+html[data-style="ops"] .card-header h2 {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 18px;
+}
+
+html[data-style="ops"] .login-card {
+  padding: 26px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+html[data-style="ops"] .submit-btn {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ===== 清爽电商风 ===== */
+html[data-style="shop"] .login-aside {
+  background: #f3ebe0;
+  border-right-color: #e3d7c7;
+}
+
+html[data-style="shop"] .login-aside .aside-title {
+  font-size: 42px;
+  letter-spacing: 0;
+}
+
+html[data-style="shop"] .login-aside .aside-subtitle {
+  font-family: var(--font-display);
+}
+
+html[data-style="shop"] .login-card {
+  padding: 30px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+html[data-theme="dark"][data-style="shop"] .login-aside {
+  background: #1a1612;
+  border-right-color: #332b24;
+}
+
+html[data-theme="dark"][data-style="shop"] .login-aside .aside-bottom {
+  border-top-color: #332b24;
+}
+
+html[data-style="shop"] .card-header h2 {
+  font-size: 24px;
+}
+
+html[data-style="shop"] .input-box,
+html[data-style="shop"] .submit-btn {
+  height: 42px;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 900px) {
+  .login-aside {
+    display: none;
   }
 
-  .login-content {
-    width: 100%;
-    height: 100%;
-    align-items: flex-end;
-    gap: 0;
-  }
-
-  .brand-section {
-    display: block;
-    position: absolute;
-    top: 60px;
-    left: 24px;
-    width: auto;
-  }
-
-  .logo-circle {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    margin-bottom: 16px;
-  }
-
-  .logo-icon {
-    font-size: 24px;
-  }
-
-  .brand-section h1 {
-    font-size: 32px;
-  }
-
-  .subtitle {
-    font-size: 16px;
+  .login-main {
+    padding: 24px;
   }
 }
 </style>

@@ -1,96 +1,87 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
-    <div class="bg-white p-8 rounded-xl shadow-xl w-full max-w-md transform transition-all duration-300 hover:shadow-2xl">
-      <!-- Logo and Title -->
-      <div class="text-center mb-8">
-        <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+  <div class="login-page">
+    <div class="login-shell">
+      <router-link to="/" class="login-brand">
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
-        </div>
-        <h2 class="text-2xl font-bold text-gray-800">欢迎登录</h2>
-        <p class="text-gray-500 mt-2">请输入您的账号和密码</p>
-      </div>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">秒杀商城</span>
+          <span class="brand-sub">GOODSKILL</span>
+        </span>
+      </router-link>
 
-      <form @submit.prevent="handleLogin" class="space-y-6">
-        <!-- Username Field -->
-        <div class="relative">
-          <label for="username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+      <div class="login-card">
+        <div class="card-header">
+          <h1>欢迎登录</h1>
+          <p>请输入您的账号和密码</p>
+        </div>
+
+        <form @submit.prevent="handleLogin" class="login-form">
+          <div class="form-group">
+            <label for="username">用户名</label>
+            <div class="input-box">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
               </svg>
+              <input
+                type="text"
+                id="username"
+                v-model="form.username"
+                placeholder="请输入用户名"
+                required
+              />
             </div>
-            <input
-              type="text"
-              id="username"
-              v-model="form.username"
-              class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 text-gray-900 placeholder-gray-400"
-              placeholder="请输入用户名"
-              required
-            />
           </div>
-        </div>
 
-        <!-- Password Field -->
-        <div class="relative">
-          <label for="password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          <div class="form-group">
+            <label for="password">密码</label>
+            <div class="input-box">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
+              <input
+                type="password"
+                id="password"
+                v-model="form.password"
+                placeholder="请输入密码"
+                required
+              />
             </div>
-            <input
-              type="password"
-              id="password"
-              v-model="form.password"
-              class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 text-gray-900 placeholder-gray-400"
-              placeholder="请输入密码"
-              required
-            />
           </div>
-        </div>
 
-        <!-- Error Message -->
-        <div v-if="error" class="bg-red-50 border border-red-200 rounded-lg p-3 text-red-600 text-sm">
-          <div class="flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-.77-1.667-2.502-3.002-2.502H5.732c-1.335 0-2.232 1.732-1.732 3L5.268 16c.77.77 1.667 2.502 3.002 2.502z" />
+          <div v-if="error" class="error-banner">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            {{ error }}
+            <span>{{ error }}</span>
           </div>
-        </div>
 
-        <!-- Login Button -->
-        <button
-          type="submit"
-          :disabled="loading"
-          class="w-full bg-primary text-white py-3 px-4 rounded-lg hover:bg-blue-600 transition-all duration-200 transform hover:scale-105 disabled:bg-blue-300 disabled:cursor-not-allowed flex items-center justify-center"
-        >
-          <svg v-if="loading" class="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          {{ loading ? '登录中...' : '登录' }}
-        </button>
-      </form>
+          <button type="submit" :disabled="loading" class="submit-btn">
+            <span v-if="loading" class="spinner"></span>
+            <span>{{ loading ? '登录中...' : '登录' }}</span>
+          </button>
+        </form>
 
-      <!-- Test Account Info -->
-      <div class="mt-8 p-4 bg-blue-50 rounded-lg">
-        <h3 class="text-sm font-medium text-blue-800 mb-2">测试账号</h3>
-        <div class="flex flex-col space-y-2 text-sm">
-          <div class="flex justify-between">
-            <span class="text-gray-600">用户名:</span>
-            <span class="font-medium">admin</span>
+        <div class="demo-account">
+          <div class="demo-title">本地 Mock 演示账号</div>
+          <div class="demo-row">
+            <span>用户名</span>
+            <code>test03</code>
           </div>
-          <div class="flex justify-between">
-            <span class="text-gray-600">密码:</span>
-            <span class="font-medium">123456</span>
+          <div class="demo-row">
+            <span>密码</span>
+            <code>aa123456</code>
           </div>
         </div>
       </div>
+
+      <p class="login-foot">© 2026 秒杀商城 · GoodsKill Customer</p>
     </div>
   </div>
 </template>
@@ -142,5 +133,293 @@ const handleLogin = async () => {
 </script>
 
 <style scoped>
-/* 自定义样式 */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px 72px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.login-shell {
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.login-card {
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.card-header {
+  margin-bottom: 22px;
+}
+
+.card-header h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.card-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-box:focus-within {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.input-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.input-box:focus-within .input-icon {
+  color: var(--accent-primary);
+}
+
+.input-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.input-box input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--danger-light, #fdecea);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  margin-top: 2px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.demo-account {
+  margin-top: 22px;
+  padding: 12px 14px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+}
+
+.demo-title {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.demo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 2px 0;
+}
+
+.demo-row code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.login-foot {
+  margin: 18px 0 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ===== 运维 / 终端风 ===== */
+html[data-style="ops"] .brand-mark,
+html[data-style="ops"] .login-card,
+html[data-style="ops"] .input-box,
+html[data-style="ops"] .submit-btn,
+html[data-style="ops"] .demo-account {
+  border-radius: 0;
+}
+
+html[data-style="ops"] .login-card {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+html[data-style="ops"] .card-header h1 {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+
+html[data-style="ops"] .submit-btn {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+html[data-style="ops"] .demo-title {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px;
+}
+
+/* ===== 清爽电商风 ===== */
+html[data-style="shop"] .login-card {
+  padding: 30px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+html[data-style="shop"] .card-header h1 {
+  font-size: 26px;
+  letter-spacing: 0;
+}
+
+html[data-style="shop"] .input-box,
+html[data-style="shop"] .submit-btn {
+  height: 42px;
+  border-radius: var(--radius-md);
+}
+
+html[data-style="shop"] .submit-btn {
+  font-size: 15px;
+}
+
+html[data-style="shop"] .demo-account {
+  border-color: var(--border-color);
+}
 </style>

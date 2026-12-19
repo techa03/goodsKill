@@ -2,6 +2,7 @@
 import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {RouterView, useRoute} from 'vue-router'
 import Sidebar from './components/Sidebar.vue'
+import StyleSwitcher from './components/StyleSwitcher.vue'
 import AIChat from './views/AIChat.vue'
 import {GLOBAL_ERROR_EVENT} from './utils/request'
 
@@ -47,7 +48,7 @@ const handleGlobalError = (event) => {
 onMounted(() => {
   setTimeout(() => {
     isLoading.value = false
-  }, 500)
+  }, 300)
 
   window.addEventListener(GLOBAL_ERROR_EVENT, handleGlobalError)
 })
@@ -77,11 +78,11 @@ onUnmounted(() => {
     <div v-if="isLoading" class="page-loader">
       <div class="loader-content">
         <div class="loader-logo">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
           </svg>
         </div>
-        <h2 class="loader-title">秒杀后台管理</h2>
+        <div class="loader-title">秒杀后台管理</div>
         <div class="loader-progress">
           <div class="progress-bar"></div>
         </div>
@@ -109,47 +110,49 @@ onUnmounted(() => {
           </RouterView>
       </template>
     </template>
+
+    <StyleSwitcher />
   </div>
 </template>
 
 <style>
 .notice-slide-enter-active,
 .notice-slide-leave-active {
-  transition: all 0.25s ease;
+  transition: all 0.2s ease;
 }
 
 .notice-slide-enter-from,
 .notice-slide-leave-to {
   opacity: 0;
-  transform: translate(-50%, -10px);
+  transform: translate(-50%, -8px);
 }
 
 .global-notice {
   position: fixed;
-  top: 20px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 12000;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  font-size: 14px;
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
   font-weight: 500;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+  box-shadow: var(--shadow-lg);
 }
 
 .global-notice-error {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
+  background: var(--danger-light);
+  color: var(--danger-color);
+  border: 1px solid var(--danger-color);
 }
 
 /* 全局动画 */
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 0.18s ease;
 }
 
 .fade-enter-from,
@@ -169,67 +172,51 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 
 .loader-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 14px;
 }
 
 .loader-logo {
-  width: 80px;
-  height: 80px;
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
-  border-radius: var(--radius-xl);
+  width: 40px;
+  height: 40px;
+  background: var(--accent-primary);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  box-shadow: var(--shadow-xl);
-  animation: pulse 2s infinite;
+  color: var(--accent-contrast);
 }
 
 .loader-title {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text-primary);
-  font-family: 'Poppins', sans-serif;
-  margin: 0;
+  font-family: var(--font-sans);
+  letter-spacing: 0.02em;
 }
 
 .loader-progress {
-  width: 200px;
-  height: 4px;
-  background: var(--bg-tertiary);
+  width: 140px;
+  height: 2px;
+  background: var(--border-color);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
 
 .progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
-  border-radius: var(--radius-full);
-  animation: progress 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4);
-  }
-  50% {
-    box-shadow: 0 0 0 20px rgba(14, 165, 233, 0);
-  }
+  background: var(--accent-primary);
+  animation: progress 0.6s ease-out forwards;
 }
 
 @keyframes progress {
   0% {
     width: 0%;
-  }
-  50% {
-    width: 70%;
   }
   100% {
     width: 100%;
@@ -241,22 +228,18 @@ onUnmounted(() => {
   display: flex;
   min-height: 100vh;
   background: var(--bg-primary);
-  transition: all 0.5s ease;
-}
-
-.app-loaded {
-  opacity: 1;
+  font-family: var(--font-sans);
 }
 
 /* 主内容区域 */
 .main-content {
   flex: 1;
-  margin-left: 260px;
-  width: calc(100% - 260px);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+  transition: margin-left 0.2s ease, width 0.2s ease;
   min-height: 100vh;
-  height: 100%;
-  overflow-x: hidden;
+  height: 100vh;
+  overflow: hidden;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -265,52 +248,47 @@ onUnmounted(() => {
 
 .main-content > * {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
 .main-content.sidebar-collapsed {
-  margin-left: 80px;
-  width: calc(100% - 80px);
+  margin-left: var(--sidebar-collapsed-width);
+  width: calc(100% - var(--sidebar-collapsed-width));
+}
+
+/* 统一 AI 助手悬浮入口，避免与整体风格冲突 */
+html[data-style] .ai-assistant-icon {
+  background: var(--bg-secondary) !important;
+  color: var(--accent-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+html[data-style] .ai-assistant-icon:hover {
+  background: var(--accent-light) !important;
+  transform: none !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+html[data-style] .ai-assistant-icon.is-active {
+  background: var(--accent-primary) !important;
+  color: var(--accent-contrast) !important;
+}
+
+html[data-style] .ai-assistant-icon .pulse-ring,
+html[data-style] .ai-assistant-icon .icon-glow {
+  display: none !important;
 }
 
 /* 响应式设计 */
-@media (max-width: 1024px) {
-  .main-content {
-    margin-left: 240px;
-    width: calc(100% - 240px);
-  }
-
-  .main-content.sidebar-collapsed {
-    margin-left: 72px;
-    width: calc(100% - 72px);
-  }
-}
-
 @media (max-width: 768px) {
-  .main-content {
-    margin-left: 0;
-    width: 100%;
-  }
-
+  .main-content,
   .main-content.sidebar-collapsed {
     margin-left: 0;
     width: 100%;
-  }
-}
-
-@media (max-width: 480px) {
-  .loader-logo {
-    width: 48px;
-    height: 48px;
-  }
-
-  .loader-title {
-    font-size: 18px;
-  }
-
-  .loader-progress {
-    width: 150px;
   }
 }
 </style>

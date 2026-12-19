@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>goodsKill 前端风格方案 · 三选一</title>
+  <style>
+    :root {
+      --bg: #f3f2ef;
+      --paper: #ffffff;
+      --ink: #1d1d1b;
+      --ink-2: #4d4d48;
+      --muted: #7b7b74;
+      --line: #dedcd6;
+      --line-soft: #ebe9e4;
+      --accent: #1f2937;
+      --radius: 6px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --mono: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+    /* 顶部 */
+    header.top {
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 34px 0 26px;
+    }
+    .top-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: -.01em;
+      font-weight: 700;
+    }
+    .top-desc {
+      margin: 0;
+      max-width: 760px;
+      color: var(--ink-2);
+      font-size: 14px;
+    }
+    .top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .top-meta code { font-family: var(--mono); color: var(--ink-2); }
+
+    /* 导航 */
+    nav.tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, .96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: none;
+    }
+    .tabs-inner {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 10px 0;
+      scrollbar-width: none;
+    }
+    .tabs-inner::-webkit-scrollbar { display: none; }
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--ink-2);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .tab:hover { background: var(--bg); }
+    .tab .num { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .tab.active { background: var(--accent); color: #fff; }
+    .tab.active .num { color: rgba(255, 255, 255, .6); }
+
+    main { padding: 30px 0 60px; }
+
+    /* 预览说明 */
+    .preview-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 30px;
+    }
+    .box-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .box-title::before {
+      content: "";
+      width: 3px;
+      height: 13px;
+      background: var(--accent);
+      border-radius: 1px;
+    }
+    .preview-box p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; }
+    .preview-box p:last-child { margin-bottom: 0; }
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 4px;
+    }
+    .link-card {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 10px 12px;
+      background: #fbfbfa;
+    }
+    .link-card h4 { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
+    .link-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .link-row a {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--paper);
+      font-size: 11px;
+      text-decoration: none;
+      color: var(--ink-2);
+    }
+    .link-row a:hover { border-color: var(--ink); color: var(--ink); }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .note code, .preview-box code, p code, li code, td code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: #f1f0ed;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--ink-2);
+    }
+
+    /* 方案区块 */
+    section.proposal {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-bottom: 26px;
+      overflow: hidden;
+    }
+    .proposal-head {
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .proposal-index {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .proposal-head h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: -.01em;
+    }
+    .keywords { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .kw {
+      font-size: 11px;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink-2);
+      background: #fbfbfa;
+    }
+    .mood {
+      max-width: 420px;
+      font-size: 13px;
+      color: var(--ink-2);
+      border-left: 2px solid var(--line);
+      padding-left: 14px;
+    }
+    .mood strong { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 2px; letter-spacing: .04em; }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr;
+      gap: 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .spec-cell {
+      padding: 18px 24px;
+      border-right: 1px solid var(--line-soft);
+    }
+    .spec-cell:last-child { border-right: none; }
+    .spec-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch { display: flex; flex-direction: column; gap: 4px; font-size: 10px; color: var(--muted); font-family: var(--mono); }
+    .swatch i {
+      display: block;
+      width: 44px;
+      height: 28px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, .12);
+    }
+    .spec-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--ink-2); }
+    .spec-list li { display: flex; gap: 8px; }
+    .spec-list li span:first-child { flex: 0 0 52px; color: var(--muted); }
+
+    .shots { padding: 20px 24px 24px; }
+    .shots-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin: 0 0 10px;
+    }
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .shot {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fbfbfa;
+    }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--paper);
+    }
+    .shot figcaption strong { color: var(--ink-2); font-weight: 600; }
+    .shot.wide { grid-column: 1 / -1; }
+    .shot.thumb img { max-height: 320px; object-fit: cover; object-position: top; }
+    .shot.wide img { max-height: 720px; object-fit: cover; object-position: top; }
+    .preview-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .preview-links a {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      text-decoration: none;
+      color: var(--ink-2);
+      background: var(--paper);
+      font-size: 11px;
+    }
+    .preview-links a:hover { border-color: var(--ink); color: var(--ink); }
+
+    /* 改造前 */
+    .before .shot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .before .shot img { max-height: 250px; object-fit: cover; object-position: top; }
+    .before-note {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fbfbfa;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .before-note strong { color: var(--ink); }
+
+    /* 实现说明 */
+    .notes {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+    .notes h2 { margin: 0 0 14px; font-size: 18px; }
+    .notes h3 { margin: 20px 0 8px; font-size: 13px; }
+    .notes h3:first-of-type { margin-top: 10px; }
+    .notes ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
+    .notes li { margin-bottom: 5px; }
+    .file-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 18px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      background: #fbfbfa;
+      border: 1px solid var(--line-soft);
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin: 8px 0 0;
+    }
+    .file-list div { overflow-wrap: anywhere; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag { font-size: 11px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink-2); background: #fbfbfa; }
+    .tag.warn { border-color: #c9a227; background: #fbf6e3; color: #6b5510; }
+    footer.foot {
+      text-align: center;
+      padding: 26px 0 40px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    @media (max-width: 900px) {
+      .spec-grid { grid-template-columns: 1fr; }
+      .spec-cell { border-right: none; border-bottom: 1px solid var(--line-soft); }
+      .spec-cell:last-child { border-bottom: none; }
+      .link-grid { grid-template-columns: 1fr; }
+      .before .shot-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      h1 { font-size: 22px; }
+      .shot-grid, .before .shot-grid { grid-template-columns: 1fr; }
+      .file-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="top-kicker">goodsKill · frontend style exploration</div>
+      <h1>三套视觉风格方案，供你选定一个方向</h1>
+      <p class="top-desc">
+        目标是去掉紫蓝渐变、玻璃拟态、渐变按钮、emoji 和无意义装饰，建立克制、统一、像真实产品的界面。
+        当前先在两个前端工程里搭好主题令牌与切换器，并把管理端控制台 / 登录、顾客端首页 / 登录按三套风格分别落地；
+        其余页面暂只继承基础令牌，等选定方向后再统一收口。
+      </p>
+      <div class="top-meta">
+        <span>管理端 <code>localhost:5173</code></span>
+        <span>顾客端 <code>localhost:5174</code></span>
+        <span>改动范围：仅本地，未提交、未推送</span>
+        <span>截图尺寸：1440 × 900</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="wrap tabs-inner">
+      <a class="tab active" href="#preview"><span class="num">00</span>预览方式</a>
+      <a class="tab" href="#tool"><span class="num">01</span>克制的工具风</a>
+      <a class="tab" href="#ops"><span class="num">02</span>工业 / 终端风</a>
+      <a class="tab" href="#shop"><span class="num">03</span>清爽的电商风</a>
+      <a class="tab" href="#before"><span class="num">04</span>改造前对照</a>
+      <a class="tab" href="#notes"><span class="num">05</span>实现说明</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="preview-box" id="preview">
+      <h2 class="box-title">怎么切换和预览</h2>
+      <p>
+        两个工程的底部都有一个「风格预览」小工具条，可实时切换 <strong>工具 / 运维 / 商城</strong> 三种风格，并记住当前选择；
+        也可以用 <code>?style=tool</code>、<code>?style=ops</code>、<code>?style=shop</code> 直接打开指定风格。
+      </p>
+      <div class="link-grid">
+        <div class="link-card">
+          <h4>管理端 · localhost:5173</h4>
+          <div class="link-row">
+            <a href="http://localhost:5173/login?style=tool" target="_blank" rel="noreferrer">工具风登录</a>
+            <a href="http://localhost:5173/login?style=ops" target="_blank" rel="noreferrer">运维风登录</a>
+            <a href="http://localhost:5173/login?style=shop" target="_blank" rel="noreferrer">商城风登录</a>
+          </div>
+        </div>
+        <div class="link-card">
+          <h4>顾客端 · localhost:5174</h4>
+          <div class="link-row">
+            <a href="http://localhost:5174/login?style=tool" target="_blank" rel="noreferrer">工具风登录</a>
+            <a href="http://localhost:5174/login?style=ops" target="_blank" rel="noreferrer">运维风登录</a>
+            <a href="http://localhost:5174/login?style=shop" target="_blank" rel="noreferrer">商城风登录</a>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        管理端没有后端时，登录页底部会出现「预览控制台」按钮，点击可写入本地演示令牌进入控制台外壳；
+        顾客端自带 mock，登录页底部「进入商城预览」可直接进首页（mock 实际校验账号为 <code>test03 / aa123456</code>）。
+        两端的深浅色切换仍然可用，三套风格各有一套对应的深色令牌。
+      </p>
+    </section>
+
+    <!-- 方案一 -->
+    <section class="proposal" id="tool">
+      <div class="proposal-head">
+        <div>
+          <div class="proposal-index">STYLE 01 / TOOL</div>
+          <h2>克制的工具风</h2>
+          <div class="keywords">
+            <span class="kw">中性灰白</span>
+            <span class="kw">细边框</span>
+            <span class="kw">小圆角</span>
+            <span class="kw">紧凑排版</span>
+            <span class="kw">信息优先</span>
+          </div>
+        </div>
+        <div class="mood">
+          <strong>适合气质</strong>
+          像日常使用的内部后台工具（Linear / Stripe 一类的克制感）。长时间看表格、对订单不累眼；管理端和顾客端语言统一，顾客端只是留白更大、价格更突出。
+        </div>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-cell">
+          <div class="spec-label">配色 · 中性色 + 一个强调色</div>
+          <div class="swatches">
+            <div class="swatch"><i style="background:#f4f5f7"></i>#F4F5F7 画布</div>
+            <div class="swatch"><i style="background:#ffffff"></i>#FFFFFF 表面</div>
+            <div class="swatch"><i style="background:#e1e4e8"></i>#E1E4E8 边框</div>
+            <div class="swatch"><i style="background:#171a1f"></i>#171A1F 正文</div>
+            <div class="swatch"><i style="background:#838c98"></i>#838C98 次要</div>
+            <div class="swatch"><i style="background:#2563eb"></i>#2563EB 强调</div>
+          </div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">字体 / 字号</div>
+          <ul class="spec-list">
+            <li><span>界面</span><span>Inter / Noto Sans CJK / 系统无衬线</span></li>
+            <li><span>正文</span><span>13px，行高 1.5</span></li>
+            <li><span>标题</span><span>页面 22px / 区块 14px，600–700</span></li>
+            <li><span>数字</span><span>指标 26px，等宽数字，变化值 11px</span></li>
+            <li><span>标签</span><span>12px，次要色，少用大写</span></li>
+          </ul>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">圆角 / 阴影 / 边框</div>
+          <ul class="spec-list">
+            <li><span>圆角</span><span>4 / 6 / 8 / 10px，徽标可全圆</span></li>
+            <li><span>阴影</span><span>极弱：0 1px 3px rgba(16,24,40,.08)</span></li>
+            <li><span>边框</span><span>1px #E1E4E8，卡片靠边框而非阴影分层</span></li>
+            <li><span>按钮</span><span>纯色强调色，6px 圆角，无渐变</span></li>
+            <li><span>图标</span><span>线性单色，仅激活项用强调色</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="shots">
+        <p class="shots-title">效果图</p>
+        <div class="shot-grid">
+          <figure class="shot">
+            <img src="screenshots/tool-admin-dashboard.png" alt="工具风管理端控制台" />
+            <figcaption><strong>管理端 · 控制台</strong><span>侧栏浅灰、白色卡片、蓝色单一强调</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/tool-customer-home-fold.png" alt="工具风顾客端首页首屏" />
+            <figcaption><strong>顾客端 · 首页首屏</strong><span>白底 Hero、细边框图片、紧凑信息</span></figcaption>
+          </figure>
+          <figure class="shot thumb">
+            <img src="screenshots/tool-admin-login.png" alt="工具风管理端登录" />
+            <figcaption><strong>管理端 · 登录</strong><span>左右分栏，品牌区浅灰</span></figcaption>
+          </figure>
+          <figure class="shot thumb">
+            <img src="screenshots/tool-customer-login.png" alt="工具风顾客端登录" />
+            <figcaption><strong>顾客端 · 登录</strong><span>居中窄卡片，展示本地演示账号</span></figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="screenshots/tool-customer-home.png" alt="工具风顾客端首页整页" />
+            <figcaption><strong>顾客端 · 首页整页</strong><span>分类、商品卡片、服务承诺、页脚</span></figcaption>
+          </figure>
+        </div>
+        <div class="preview-links">
+          <span>直接预览：</span>
+          <a href="http://localhost:5173/login?style=tool" target="_blank" rel="noreferrer">管理端 · 工具风</a>
+          <a href="http://localhost:5174/login?style=tool" target="_blank" rel="noreferrer">顾客端 · 工具风</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 方案二 -->
+    <section class="proposal" id="ops">
+      <div class="proposal-head">
+        <div>
+          <div class="proposal-index">STYLE 02 / OPS</div>
+          <h2>工业 / 终端风</h2>
+          <div class="keywords">
+            <span class="kw">深色侧栏</span>
+            <span class="kw">高对比</span>
+            <span class="kw">等宽字体点缀</span>
+            <span class="kw">直角 / 极小圆角</span>
+            <span class="kw">信号橙</span>
+          </div>
+        </div>
+        <div class="mood">
+          <strong>适合气质</strong>
+          监控运维台、压测值守的气质。深色侧栏 + 黑色 1px 边框 + 等宽数字/标签，辨识度强、信息密度高；顾客端用深色顶栏与深色 Hero，秒杀倒计时和价格更像仪表读数。
+        </div>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-cell">
+          <div class="spec-label">配色 · 中性色 + 一个强调色</div>
+          <div class="swatches">
+            <div class="swatch"><i style="background:#e7e9ec"></i>#E7E9EC 画布</div>
+            <div class="swatch"><i style="background:#111417"></i>#111417 侧栏 / 顶栏</div>
+            <div class="swatch"><i style="background:#ffffff"></i>#FFFFFF 表面</div>
+            <div class="swatch"><i style="background:#14181d"></i>#14181D 强边框</div>
+            <div class="swatch"><i style="background:#0c0e11"></i>#0C0E11 正文</div>
+            <div class="swatch"><i style="background:#e8590c"></i>#E8590C 信号橙</div>
+          </div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">字体 / 字号</div>
+          <ul class="spec-list">
+            <li><span>界面</span><span>IBM Plex Sans / Noto Sans CJK / 系统无衬线</span></li>
+            <li><span>等宽</span><span>JetBrains Mono / DejaVu Sans Mono</span></li>
+            <li><span>正文</span><span>13px；标签 11px 等宽大写、字距 .08em</span></li>
+            <li><span>标题</span><span>页面 22px；区块标题等宽大写 12px</span></li>
+            <li><span>数字</span><span>指标 26px 等宽，倒计时等宽加粗</span></li>
+          </ul>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">圆角 / 阴影 / 边框</div>
+          <ul class="spec-list">
+            <li><span>圆角</span><span>0–2px，按钮/输入/卡片全部近直角</span></li>
+            <li><span>阴影</span><span>硬投影：2px 2px 0 / 4px 4px 0</span></li>
+            <li><span>边框</span><span>卡片用 1px #14181D 强边框，像面板</span></li>
+            <li><span>状态</span><span>方形状态点、终端绿 #3DDC84 / 警示橙</span></li>
+            <li><span>按钮</span><span>纯色信号橙 + 等宽大写，无渐变</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="shots">
+        <p class="shots-title">效果图</p>
+        <div class="shot-grid">
+          <figure class="shot">
+            <img src="screenshots/ops-admin-dashboard.png" alt="运维风管理端控制台" />
+            <figcaption><strong>管理端 · 控制台</strong><span>深色侧栏、强边框卡片、等宽指标</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/ops-customer-home-fold.png" alt="运维风顾客端首页首屏" />
+            <figcaption><strong>顾客端 · 首页首屏</strong><span>深色顶栏与 Hero、信号橙强调、硬阴影</span></figcaption>
+          </figure>
+          <figure class="shot thumb">
+            <img src="screenshots/ops-admin-login.png" alt="运维风管理端登录" />
+            <figcaption><strong>管理端 · 登录</strong><span>深色品牌面板 + 直角白卡</span></figcaption>
+          </figure>
+          <figure class="shot thumb">
+            <img src="screenshots/ops-customer-login.png" alt="运维风顾客端登录" />
+            <figcaption><strong>顾客端 · 登录</strong><span>直角卡片、等宽标题与按钮</span></figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="screenshots/ops-customer-home.png" alt="运维风顾客端首页整页" />
+            <figcaption><strong>顾客端 · 首页整页</strong><span>深色首屏 + 浅灰目录区，高对比卡片</span></figcaption>
+          </figure>
+        </div>
+        <div class="preview-links">
+          <span>直接预览：</span>
+          <a href="http://localhost:5173/login?style=ops" target="_blank" rel="noreferrer">管理端 · 运维风</a>
+          <a href="http://localhost:5174/login?style=ops" target="_blank" rel="noreferrer">顾客端 · 运维风</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 方案三 -->
+    <section class="proposal" id="shop">
+      <div class="proposal-head">
+        <div>
+          <div class="proposal-index">STYLE 03 / SHOP</div>
+          <h2>清爽的电商风</h2>
+          <div class="keywords">
+            <span class="kw">暖白底</span>
+            <span class="kw">陶土橙强调</span>
+            <span class="kw">衬线标题</span>
+            <span class="kw">图片与价格优先</span>
+            <span class="kw">内容感</span>
+          </div>
+        </div>
+        <div class="mood">
+          <strong>适合气质</strong>
+          面向消费者的内容电商气质：暖白与米色打底，衬线标题带一点编辑感，价格用强调色放大；管理端沿用同一套暖色令牌，但保持表格和操作区的克制。
+        </div>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-cell">
+          <div class="spec-label">配色 · 中性色 + 一个强调色</div>
+          <div class="swatches">
+            <div class="swatch"><i style="background:#faf7f2"></i>#FAF7F2 暖白画布</div>
+            <div class="swatch"><i style="background:#f5ede2"></i>#F5EDE2 米色区</div>
+            <div class="swatch"><i style="background:#ffffff"></i>#FFFFFF 表面</div>
+            <div class="swatch"><i style="background:#e8dfd3"></i>#E8DFD3 暖边框</div>
+            <div class="swatch"><i style="background:#241f1a"></i>#241F1A 正文</div>
+            <div class="swatch"><i style="background:#c2410c"></i>#C2410C 陶土橙</div>
+          </div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">字体 / 字号</div>
+          <ul class="spec-list">
+            <li><span>界面</span><span>Noto Sans CJK / PingFang SC / 系统无衬线</span></li>
+            <li><span>标题</span><span>Noto Serif CJK / 宋体 / Georgia 衬线</span></li>
+            <li><span>正文</span><span>13px，行高 1.65</span></li>
+            <li><span>标题</span><span>Hero 46px / 区块 26px / 商品名 17px</span></li>
+            <li><span>价格</span><span>25px 衬线加粗强调色，原价等宽删除线</span></li>
+          </ul>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-label">圆角 / 阴影 / 边框</div>
+          <ul class="spec-list">
+            <li><span>圆角</span><span>6 / 8 / 12 / 16px，分类胶囊用全圆</span></li>
+            <li><span>阴影</span><span>暖色柔和投影：0 10px 28px -16px</span></li>
+            <li><span>边框</span><span>1px #E8DFD3，卡片带轻微投影</span></li>
+            <li><span>图片</span><span>Hero 360px 高，商品图 4:3 且悬停轻微放大</span></li>
+            <li><span>按钮</span><span>陶土橙纯色，8px 圆角，无渐变</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="shots">
+        <p class="shots-title">效果图</p>
+        <div class="shot-grid">
+          <figure class="shot">
+            <img src="screenshots/shop-admin-dashboard.png" alt="电商风管理端控制台" />
+            <figcaption><strong>管理端 · 控制台</strong><span>暖白画布、衬线标题、陶土橙强调</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/shop-customer-home-fold.png" alt="电商风顾客端首页首屏" />
+            <figcaption><strong>顾客端 · 首页首屏</strong><span>米色 Hero、衬线大标题、大图与价格</span></figcaption>
+          </figure>
+          <figure class="shot thumb">
+            <img src="screenshots/shop-admin-login.png" alt="电商风管理端登录" />
+            <figcaption><strong>管理端 · 登录</strong><span>暖米色品牌面板 + 圆角白卡</span></figcaption>
+          </figure>
+          <figure class="shot thumb">
+            <img src="screenshots/shop-customer-login.png" alt="电商风顾客端登录" />
+            <figcaption><strong>顾客端 · 登录</strong><span>暖白底、衬线标题、圆角卡片</span></figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="screenshots/shop-customer-home.png" alt="电商风顾客端首页整页" />
+            <figcaption><strong>顾客端 · 首页整页</strong><span>暖色目录区、大价格、服务承诺与页脚</span></figcaption>
+          </figure>
+        </div>
+        <div class="preview-links">
+          <span>直接预览：</span>
+          <a href="http://localhost:5173/login?style=shop" target="_blank" rel="noreferrer">管理端 · 商城风</a>
+          <a href="http://localhost:5174/login?style=shop" target="_blank" rel="noreferrer">顾客端 · 商城风</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 改造前 -->
+    <section class="proposal before" id="before">
+      <div class="proposal-head">
+        <div>
+          <div class="proposal-index">BEFORE</div>
+          <h2>改造前对照</h2>
+          <div class="keywords">
+            <span class="kw">紫蓝渐变</span>
+            <span class="kw">玻璃拟态</span>
+            <span class="kw">彩色图标底</span>
+            <span class="kw">渐变按钮</span>
+            <span class="kw">emoji / 装饰光斑</span>
+          </div>
+        </div>
+        <div class="mood">
+          <strong>主要问题</strong>
+          管理端控制台有深色渐变欢迎卡、天气 emoji、彩色图标和悬浮光斑；顾客端是深色玻璃卡片 + 紫蓝渐变 + 发光阴影 + emoji 分类，两个端也不像同一套产品。
+        </div>
+      </div>
+      <div class="shots">
+        <div class="shot-grid">
+          <figure class="shot">
+            <img src="screenshots/before-admin-login.png" alt="改造前管理端登录" />
+            <figcaption><strong>改造前 · 管理端登录</strong><span>深色背景 + 紫蓝渐变 + 玻璃卡片</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/before-admin-dashboard.png" alt="改造前管理端控制台" />
+            <figcaption><strong>改造前 · 管理端控制台</strong><span>渐变欢迎卡、emoji、彩色图标、光斑</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/before-customer-login.png" alt="改造前顾客端登录" />
+            <figcaption><strong>改造前 · 顾客端登录</strong><span>紫蓝渐变背景与按钮</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/before-customer-home-fold.png" alt="改造前顾客端首页首屏" />
+            <figcaption><strong>改造前 · 顾客端首页首屏</strong><span>渐变文字、光晕、玻璃导航</span></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/before-customer-home.png" alt="改造前顾客端首页整页" />
+            <figcaption><strong>改造前 · 顾客端首页整页</strong><span>emoji 分类/卖点、卡片堆叠</span></figcaption>
+          </figure>
+        </div>
+        <p class="before-note">
+          <strong>改造后统一处理：</strong>移除所有渐变按钮/渐变文字/彩色光斑/玻璃模糊；图标统一为线性单色；
+          分类和卖点去掉 emoji；卡片改为「细边框 + 小圆角 + 弱阴影」；管理端与顾客端共享同一套中性色 + 单一强调色令牌。
+        </p>
+      </div>
+    </section>
+
+    <!-- 实现说明 -->
+    <section class="notes" id="notes">
+      <h2>实现说明与边界</h2>
+
+      <h3>改动文件</h3>
+      <div class="file-list">
+        <div>goodskill-ui/src/style.css</div>
+        <div>goodskill-ui/src/main.js</div>
+        <div>goodskill-ui/src/App.vue</div>
+        <div>goodskill-ui/src/components/Sidebar.vue</div>
+        <div>goodskill-ui/src/components/PageHeader.vue</div>
+        <div>goodskill-ui/src/components/StyleSwitcher.vue（新增）</div>
+        <div>goodskill-ui/src/utils/styleTheme.js（新增）</div>
+        <div>goodskill-ui/src/views/Dashboard.vue</div>
+        <div>goodskill-ui/src/views/Login.vue</div>
+        <div>goodskill-ui/vite.config.js（0.0.0.0:5173）</div>
+        <div>goodskill-customer-ui/src/style.css</div>
+        <div>goodskill-customer-ui/src/main.js</div>
+        <div>goodskill-customer-ui/src/App.vue</div>
+        <div>goodskill-customer-ui/src/components/StyleSwitcher.vue（新增）</div>
+        <div>goodskill-customer-ui/src/utils/styleTheme.js（新增）</div>
+        <div>goodskill-customer-ui/src/views/HomeView.vue</div>
+        <div>goodskill-customer-ui/src/views/LoginView.vue</div>
+        <div>goodskill-customer-ui/vite.config.js（0.0.0.0:5174）</div>
+      </div>
+
+      <h3>已完成与暂未覆盖</h3>
+      <ul>
+        <li><strong>已按三套风格完整落地：</strong>管理端登录页、控制台外壳（侧栏 / 顶栏）、控制台页面；顾客端登录页、首页（含顶部导航、Hero、分类、商品卡片、服务承诺、页脚）。</li>
+        <li><strong>已继承基础令牌但未逐一重排：</strong>管理端用户管理 / 商品管理 / 订单管理 / 秒杀模拟，顾客端商品详情 / 订单列表 / 订单详情 / 个人中心 / 确认弹窗。它们的字体、背景、边框、按钮等会跟随当前风格，但仍保留部分旧版紫色渐变类名，待选定方案后再统一收口。</li>
+        <li><strong>未改路由、接口和业务逻辑：</strong>登录、退出、搜索、分类/筛选、商品跳转、秒杀模拟参数等交互保持原样；新增的「风格预览」工具条与「预览控制台 / 进入商城预览」仅用于无后端环境下的方案评审，可在定稿时移除。</li>
+        <li><strong>三套风格的深色模式：</strong>管理端顶栏和顾客端导航栏原有的深浅色切换保留，每套风格都补齐了对应深色令牌（预览页默认浅色展示）。</li>
+      </ul>
+
+      <h3>没有后端时能看什么</h3>
+      <ul>
+        <li><strong>管理端：</strong>登录页可完整查看；点底部「预览控制台」可进入控制台外壳（侧栏、顶栏、统计卡、快捷功能、最近动态均为静态演示数据）。用户 / 商品 / 订单 / 秒杀模拟四个数据页无后端时请求失败，显示空态或空表格。</li>
+        <li><strong>顾客端：</strong>自带 mock，登录页可完整查看；用 <code>test03 / aa123456</code> 或点「进入商城预览」后，首页商品列表、分类、筛选、商品详情、订单列表等 mock 数据均可查看。</li>
+        <li><strong>账号说明：</strong>任务背景里写的是 <code>admin123 / aa123456</code>，但当前顾客端 mock 代码实际校验的是 <code>test03 / aa123456</code>；未改登录逻辑，只在登录页提示与预览入口里按实际 mock 账号做了说明。</li>
+      </ul>
+
+      <h3>建议</h3>
+      <div class="tag-row">
+        <span class="tag">日常运营后台 → 方案一 工具风</span>
+        <span class="tag">压测 / 秒杀值守 / 技术演示 → 方案二 运维风</span>
+        <span class="tag">更偏消费者商城 / 内容电商 → 方案三 电商风</span>
+        <span class="tag warn">选定后再统一改造其余页面与弹窗</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">goodsKill · local style proposals · no commits / no pushes</footer>
+</body>
+</html>

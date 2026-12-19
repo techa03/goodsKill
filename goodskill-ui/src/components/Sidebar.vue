@@ -15,14 +15,14 @@ const router = useRouter()
 const currentRoute = computed(() => router.currentRoute.value.path)
 
 const menuItems = [
-  { icon: 'dashboard', title: '控制台', path: '/dashboard', color: '#3b82f6' },
-  { icon: 'users-cog', title: '用户管理', path: '/users', color: '#22c55e' },
-  { icon: 'shopping-cart', title: '订单管理', path: '/orders', color: '#f59e0b' },
-  { icon: 'box-open', title: '商品管理', path: '/products', color: '#ef4444' },
-  { icon: 'chart-bar', title: '数据统计', path: '/stats', color: '#8b5cf6' },
-  { icon: 'sliders', title: '系统设置', path: '/settings', color: '#6b7280' },
-  { icon: 'shield-check', title: '安全管理', path: '/security', color: '#14b8a6' },
-  { icon: 'file-text', title: '操作日志', path: '/logs', color: '#ec4899' }
+  { icon: 'dashboard', title: '控制台', path: '/dashboard' },
+  { icon: 'users-cog', title: '用户管理', path: '/users' },
+  { icon: 'shopping-cart', title: '订单管理', path: '/orders' },
+  { icon: 'box-open', title: '商品管理', path: '/products' },
+  { icon: 'chart-bar', title: '数据统计', path: '/stats' },
+  { icon: 'sliders', title: '系统设置', path: '/settings' },
+  { icon: 'shield-check', title: '安全管理', path: '/security' },
+  { icon: 'file-text', title: '操作日志', path: '/logs' }
 ]
 
 const toggleSidebar = () => {
@@ -54,243 +54,277 @@ const getIconPath = (icon) => {
     <div class="sidebar-header">
       <div class="sidebar-logo" v-if="!collapsed">
         <div class="logo-icon-wrapper">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
           </svg>
         </div>
-        <span class="logo-text">秒杀管理</span>
+        <div class="logo-text-group">
+          <span class="logo-text">秒杀管理</span>
+          <span class="logo-sub">SECKILL ADMIN</span>
+        </div>
       </div>
-      <button class="collapse-btn" @click="toggleSidebar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button class="collapse-btn" @click="toggleSidebar" title="折叠侧栏">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline v-if="collapsed" points="9 18 15 12 9 6"/>
           <polyline v-else points="15 18 9 12 15 6"/>
         </svg>
       </button>
     </div>
+
+    <div class="sidebar-section-label" v-if="!collapsed">工作台</div>
+
     <nav class="sidebar-nav">
       <div
         v-for="item in menuItems"
         :key="item.path"
         class="nav-item"
         :class="{ active: isActive(item.path) }"
+        :title="collapsed ? item.title : ''"
         @click="router.push(item.path)"
       >
-        <div class="nav-icon" :style="{ color: item.color, backgroundColor: isActive(item.path) ? item.color : item.color + '15' }">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" :style="{ stroke: isActive(item.path) ? 'white' : 'currentColor' }">
+        <div class="nav-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path :d="getIconPath(item.icon)"/>
           </svg>
         </div>
         <span class="nav-title">{{ item.title }}</span>
-        <div class="active-indicator" v-if="isActive(item.path)" :style="{ backgroundColor: item.color }"></div>
+        <span class="active-indicator" v-if="isActive(item.path)"></span>
       </div>
     </nav>
+
     <div class="sidebar-footer">
       <div class="footer-info" v-if="!collapsed">
-        <div class="footer-label">© 2026</div>
-        <div class="footer-version">v1.0.0</div>
+        <span class="footer-version">v1.0.0</span>
+        <span class="footer-copy">© 2026 GoodsKill</span>
       </div>
+      <span v-else class="footer-dot">v1</span>
     </div>
   </aside>
 </template>
 
 <style scoped>
 .sidebar {
-  width: 260px;
+  width: var(--sidebar-width);
   height: 100vh;
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border-color);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  transition: width 0.2s ease;
   position: fixed;
   left: 0;
   top: 0;
   z-index: 100;
   display: flex;
   flex-direction: column;
-  box-shadow: 4px 0 24px rgba(0,0,0,0.02);
+  color: var(--sidebar-text);
+  font-family: var(--font-sans);
 }
 
 .sidebar.collapsed {
-  width: 80px;
-}
-
-.sidebar.collapsed .sidebar-nav {
-  padding: 24px 0;
-  align-items: center;
-}
-
-.sidebar.collapsed .nav-item {
-  padding: 12px 0;
-  justify-content: center;
-  width: 48px;
-}
-
-.sidebar.collapsed .sidebar-header {
-  padding: 24px 0;
-  justify-content: center;
+  width: var(--sidebar-collapsed-width);
 }
 
 .sidebar-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px;
-  height: 80px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0 12px 0 16px;
+  height: var(--header-height);
+  border-bottom: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+}
+
+.sidebar.collapsed .sidebar-header {
+  padding: 0;
+  justify-content: center;
 }
 
 .sidebar-logo {
   display: flex;
   align-items: center;
-  gap: 12px;
-  white-space: nowrap;
+  gap: 10px;
+  min-width: 0;
   overflow: hidden;
 }
 
 .logo-icon-wrapper {
-  width: 36px;
-  height: 36px;
-  background: linear-gradient(135deg, var(--accent-primary) 0%, #ec4899 100%);
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  background: var(--accent-primary);
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  color: var(--accent-contrast);
+  flex-shrink: 0;
+}
+
+.logo-text-group {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
 }
 
 .logo-text {
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 700;
-  background: linear-gradient(to right, var(--text-primary), var(--text-secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  letter-spacing: -0.5px;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.logo-sub {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--sidebar-muted);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
 }
 
 .collapse-btn {
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-tertiary);
-  border-radius: 8px;
-  color: var(--text-secondary);
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  color: var(--sidebar-muted);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background var(--transition-fast), color var(--transition-fast);
   flex-shrink: 0;
 }
 
 .collapse-btn:hover {
-  background: var(--bg-primary);
-  color: var(--accent-primary);
-  border-color: var(--border-color);
+  background: var(--sidebar-hover-bg);
+  color: var(--sidebar-text);
+}
+
+.sidebar.collapsed .collapse-btn {
+  margin: 0 auto;
+}
+
+.sidebar-section-label {
+  padding: 16px 16px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--sidebar-muted);
+  text-transform: uppercase;
 }
 
 .sidebar-nav {
   flex: 1;
-  padding: 24px 16px;
+  padding: 6px 8px 12px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
+}
+
+.sidebar.collapsed .sidebar-nav {
+  padding: 12px 8px;
+  align-items: center;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   position: relative;
-  overflow: hidden;
+  color: var(--sidebar-text);
+  transition: background var(--transition-fast), color var(--transition-fast);
+  border: 1px solid transparent;
+}
+
+.sidebar.collapsed .nav-item {
+  width: 40px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
 }
 
 .nav-item:hover {
-  background: var(--bg-tertiary);
+  background: var(--sidebar-hover-bg);
 }
 
 .nav-item.active {
-  background: var(--bg-tertiary);
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
 }
 
 .nav-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all 0.3s ease;
-}
-
-.nav-item:hover .nav-icon {
-  transform: scale(1.05);
+  color: inherit;
+  opacity: 0.85;
 }
 
 .nav-item.active .nav-icon {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  opacity: 1;
+  color: var(--sidebar-active-text);
 }
 
 .nav-title {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--text-secondary);
-  transition: color 0.2s ease;
+  color: inherit;
   white-space: nowrap;
-}
-
-.nav-item:hover .nav-title {
-  color: var(--text-primary);
+  transition: color var(--transition-fast);
 }
 
 .nav-item.active .nav-title {
-  color: var(--text-primary);
   font-weight: 600;
 }
 
 .sidebar.collapsed .nav-title {
-  opacity: 0;
-  width: 0;
   display: none;
 }
 
 .active-indicator {
   position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 4px;
-  height: 20px;
-  border-radius: 4px 0 0 4px;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.nav-item.active .active-indicator {
-  opacity: 1;
+  left: -1px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  background: var(--sidebar-active-bar);
+  border-radius: 0 2px 2px 0;
 }
 
 .sidebar-footer {
-  padding: 24px;
-  border-top: 1px solid var(--border-color);
+  padding: 12px 16px;
+  border-top: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+}
+
+.sidebar.collapsed .sidebar-footer {
+  padding: 12px 0;
+  display: flex;
+  justify-content: center;
 }
 
 .footer-info {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-tertiary);
-  font-weight: 500;
+  font-size: 11px;
+  color: var(--sidebar-muted);
+  font-family: var(--font-mono);
 }
 
-.sidebar.collapsed .footer-info {
-  display: none;
+.footer-dot {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--sidebar-muted);
 }
 
 .sidebar-nav::-webkit-scrollbar {
@@ -300,12 +334,10 @@ const getIconPath = (icon) => {
 @media (max-width: 768px) {
   .sidebar {
     transform: translateX(-100%);
-    box-shadow: none;
   }
 
   .sidebar.open {
     transform: translateX(0);
-    box-shadow: 4px 0 24px rgba(0,0,0,0.1);
   }
 }
 </style>

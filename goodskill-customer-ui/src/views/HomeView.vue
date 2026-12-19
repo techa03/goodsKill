@@ -1,426 +1,324 @@
 <template>
-  <div class="min-h-screen bg-[var(--bg-primary)] transition-colors duration-300">
+  <div class="shop-page">
     <!-- 顶部导航栏 -->
-    <header class="fixed top-0 left-0 right-0 z-50 glass-card border-b border-[var(--border-color)]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16 items-center">
-          <!-- 左侧Logo和导航 -->
-          <div class="flex items-center">
-            <router-link to="/" class="flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-glow">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
-              </div>
-              <span class="text-xl font-bold gradient-text font-display">秒杀商城</span>
-            </router-link>
-            <nav class="hidden md:ml-10 md:flex space-x-1">
-              <a href="#" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-4 py-2 rounded-xl text-sm font-medium transition-all hover:bg-black/5 dark:hover:bg-white/5">首页</a>
-            </nav>
+    <header class="site-header">
+      <div class="header-inner">
+        <router-link to="/" class="brand">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">秒杀商城</span>
+            <span class="brand-sub">GOODSKILL</span>
+          </span>
+        </router-link>
+
+        <nav class="site-nav">
+          <a href="#" class="nav-link active">首页</a>
+          <router-link to="/orders" class="nav-link">我的订单</router-link>
+        </nav>
+
+        <div class="header-actions">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" v-model="searchQuery" placeholder="搜索商品..." />
           </div>
-          <!-- 右侧搜索和用户中心 -->
-          <div class="flex items-center space-x-4">
-            <!-- 搜索框 -->
-            <div class="hidden md:block">
-              <div class="relative">
-                <input
-                  type="text"
-                  v-model="searchQuery"
-                  placeholder="搜索商品..."
-                  class="w-64 pl-11 pr-4 py-2.5 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
+
+          <button @click="toggleTheme" class="header-icon-btn" title="切换主题">
+            <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z" />
+            </svg>
+          </button>
+
+          <button class="header-icon-btn cart-btn" title="购物车">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+            <span class="cart-count">0</span>
+          </button>
+
+          <div class="user-menu-wrap">
+            <button @click="toggleUserMenu" class="user-trigger">
+              <span class="user-avatar">
+                <img
+                  v-if="user.avatar && user.avatar.trim() !== ''"
+                  :src="user.avatar"
+                  alt="头像"
+                  @error="user.avatar = ''"
                 />
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[var(--text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-            <!-- 主题切换 -->
-            <button @click="toggleTheme" class="theme-toggle" title="切换主题">
-              <svg class="sun-icon w-5 h-5 text-[var(--text-primary)]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-              <svg class="moon-icon w-5 h-5 text-[var(--text-primary)]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            </button>
-            <!-- 购物车 -->
-            <button class="p-2.5 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 transition-all relative">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </svg>
-              <span class="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-danger to-warning text-white text-xs rounded-full flex items-center justify-center font-medium">0</span>
-            </button>
-            <!-- 用户中心 -->
-            <div class="relative">
-              <button @click="toggleUserMenu" class="flex items-center space-x-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-all">
-                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center border border-[var(--border-color)] overflow-hidden">
-                  <img
-                    v-if="user.avatar && user.avatar.trim() !== ''"
-                    :src="user.avatar"
-                    alt="头像"
-                    class="w-full h-full object-cover"
-                    @error="user.avatar = ''"
-                  />
-                  <svg
-                    v-else
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-4 w-4 text-[var(--text-primary)]"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                </div>
-                <span class="hidden md:inline text-sm font-medium">我的账户</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 hidden md:block text-[var(--text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
                 </svg>
-              </button>
-              <div v-if="showUserMenu" class="absolute right-0 mt-2 w-48 glass-card rounded-2xl py-2 z-50 shadow-card border border-[var(--border-color)]">
-                <router-link to="/profile" class="block px-4 py-2.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors">个人中心</router-link>
-                <router-link to="/orders" class="block px-4 py-2.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors">我的订单</router-link>
-                <div class="my-1 border-t border-[var(--border-color)]"></div>
-                <button @click="handleLogout" class="block w-full text-left px-4 py-2.5 text-sm text-danger hover:bg-black/5 dark:hover:bg-white/5 transition-colors">退出登录</button>
-              </div>
+              </span>
+              <span class="user-name">我的账户</span>
+              <svg class="user-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div v-if="showUserMenu" class="user-dropdown">
+              <router-link to="/profile">个人中心</router-link>
+              <router-link to="/orders">我的订单</router-link>
+              <div class="dropdown-divider"></div>
+              <button class="danger" @click="handleLogout">退出登录</button>
             </div>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="relative pt-32 pb-20 overflow-hidden">
-      <!-- Background Effects -->
-      <div class="absolute inset-0 overflow-hidden">
-        <div class="absolute top-0 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[128px] dark:opacity-100 opacity-30"></div>
-        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-[128px] dark:opacity-100 opacity-30"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/10 rounded-full blur-[150px] dark:opacity-100 opacity-20"></div>
-      </div>
-
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row items-center gap-12">
-          <!-- Left Content -->
-          <div class="lg:w-1/2 text-center lg:text-left">
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/5 dark:bg-white/5 border border-[var(--border-color)] mb-6">
-              <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
-              <span class="text-sm text-[var(--text-secondary)]">限时秒杀火热进行中</span>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="kicker-dot"></span>
+            <span>限时秒杀 · 正在进行</span>
+          </div>
+          <h1 class="hero-title">
+            发现超值好物<br />
+            <span class="hero-em">限时抢购不停</span>
+          </h1>
+          <p class="hero-desc">每日精选优质商品，限时特价优惠，抢到就是赚到。品质保证，售后无忧。</p>
+          <div class="hero-actions">
+            <button class="btn-primary hero-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+              立即抢购
+            </button>
+            <button class="btn-secondary hero-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <circle cx="12" cy="12" r="9" />
+                <polygon points="10 8 16 12 10 16 10 8" />
+              </svg>
+              了解更多
+            </button>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <strong>10K+</strong>
+              <span>活跃用户</span>
             </div>
-            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-[var(--text-primary)] mb-6 font-display leading-tight">
-              发现超值好物<br/>
-              <span class="gradient-text">限时抢购不停</span>
-            </h1>
-            <p class="text-lg text-[var(--text-secondary)] mb-8 max-w-lg mx-auto lg:mx-0">
-              每日精选优质商品，限时特价优惠，抢到就是赚到！品质保证，售后无忧。
-            </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <button class="btn-primary px-8 py-4 text-base font-semibold rounded-2xl flex items-center justify-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                立即抢购
-              </button>
-              <button class="btn-secondary px-8 py-4 text-base font-semibold rounded-2xl flex items-center justify-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                了解更多
-              </button>
+            <div class="hero-stat">
+              <strong>50K+</strong>
+              <span>商品数量</span>
             </div>
-            <!-- Stats -->
-            <div class="flex gap-8 mt-12 justify-center lg:justify-start">
-              <div class="text-center">
-                <div class="text-2xl font-bold text-[var(--text-primary)] font-display">10K+</div>
-                <div class="text-sm text-[var(--text-muted)]">活跃用户</div>
-              </div>
-              <div class="w-px bg-[var(--border-color)]"></div>
-              <div class="text-center">
-                <div class="text-2xl font-bold text-[var(--text-primary)] font-display">50K+</div>
-                <div class="text-sm text-[var(--text-muted)]">商品数量</div>
-              </div>
-              <div class="w-px bg-[var(--border-color)]"></div>
-              <div class="text-center">
-                <div class="text-2xl font-bold text-[var(--text-primary)] font-display">99%</div>
-                <div class="text-sm text-[var(--text-muted)]">好评率</div>
-              </div>
+            <div class="hero-stat">
+              <strong>99%</strong>
+              <span>好评率</span>
             </div>
           </div>
-          <!-- Right Image -->
-          <div class="lg:w-1/2 relative">
-            <div class="relative">
-              <div class="absolute -inset-4 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-3xl blur-2xl dark:opacity-100 opacity-40"></div>
-              <img
-                src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800&h=600&fit=crop"
-                alt="限时秒杀"
-                class="relative rounded-3xl shadow-2xl w-full h-[400px] object-cover border border-[var(--border-color)]"
-              />
-              <!-- Floating Card -->
-              <div class="absolute -bottom-6 -left-6 glass-card p-4 rounded-2xl shadow-card animate-float">
-                <div class="flex items-center gap-3">
-                  <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-success to-primary flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[var(--text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                  </div>
-                  <div>
-                    <div class="text-sm text-[var(--text-muted)]">今日已售</div>
-                    <div class="text-lg font-bold text-[var(--text-primary)] font-display">2,847 件</div>
-                  </div>
-                </div>
-              </div>
+        </div>
+
+        <div class="hero-media">
+          <div class="hero-image-frame">
+            <img
+              src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800&h=600&fit=crop"
+              alt="限时秒杀"
+            />
+            <div class="hero-badge">
+              <span class="hero-badge-label">今日已售</span>
+              <span class="hero-badge-value">2,847 件</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Categories -->
-    <section class="py-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+    <main class="catalog">
+      <div class="catalog-inner">
+        <!-- 分类 -->
+        <section class="category-row">
           <button
             v-for="(category, index) in categories"
             :key="index"
+            class="category-btn"
+            :class="{ active: activeCategory === index }"
             @click="activeCategory = index"
-            :class="[
-              'flex items-center gap-3 px-6 py-3 rounded-2xl whitespace-nowrap transition-all',
-              activeCategory === index
-                ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-glow'
-                : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] border border-[var(--border-color)]'
-            ]"
           >
-            <span class="text-xl">{{ category.icon }}</span>
-            <span class="font-medium">{{ category.name }}</span>
+            <span class="category-index">{{ String(index + 1).padStart(2, '0') }}</span>
+            <span>{{ category.name }}</span>
           </button>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- 商品列表 -->
-    <section class="py-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Section Header -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10">
-          <div>
-            <h2 class="text-3xl font-bold text-[var(--text-primary)] font-display mb-2">热门秒杀</h2>
-            <p class="text-[var(--text-muted)]">精选优质商品，限时特价优惠</p>
-          </div>
-          <div class="flex gap-2">
-            <button
-              v-for="filter in filters"
-              :key="filter.value"
-              @click="activeFilter = filter.value"
-              :class="[
-                'px-4 py-2 rounded-xl text-sm font-medium transition-all',
-                activeFilter === filter.value
-                  ? 'bg-black/10 dark:bg-white/10 text-[var(--text-primary)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5'
-              ]"
-            >
-              {{ filter.label }}
-            </button>
-          </div>
-        </div>
-
-        <!-- Loading State -->
-        <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          <div v-for="i in 8" :key="i" class="glass-card rounded-3xl overflow-hidden">
-            <div class="h-56 shimmer"></div>
-            <div class="p-5 space-y-3">
-              <div class="h-4 shimmer rounded w-3/4"></div>
-              <div class="h-3 shimmer rounded w-1/2"></div>
-              <div class="flex justify-between pt-2">
-                <div class="h-6 shimmer rounded w-20"></div>
-                <div class="h-8 shimmer rounded w-24"></div>
-              </div>
+        <!-- 商品列表 -->
+        <section class="goods-section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">热门秒杀</h2>
+              <p class="section-sub">精选优质商品，限时特价优惠</p>
             </div>
-          </div>
-        </div>
-
-        <!-- Error State -->
-        <div v-else-if="error" class="text-center py-20">
-          <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-danger/10 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <p class="text-white/60 text-lg">{{ error }}</p>
-          <button @click="fetchGoodsList" class="mt-4 btn-primary px-6 py-3 rounded-xl">重新加载</button>
-        </div>
-
-        <!-- Products Grid -->
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          <div
-            v-for="goods in filteredGoodsList"
-            :key="goods.id"
-            class="group glass-card rounded-3xl overflow-hidden glass-card-hover cursor-pointer"
-            @click="$router.push(`/goods/${goods.id}`)"
-          >
-            <!-- Image Container -->
-            <div class="relative h-56 overflow-hidden">
-              <img
-                :src="goods.goodsImg"
-                :alt="goods.goodsName"
-                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-              <!-- Discount Badge -->
-              <div class="absolute top-4 left-4">
-                <span class="badge badge-danger">
-                  -{{ Math.round((1 - goods.seckillPrice / goods.goodsPrice) * 100) }}%
-                </span>
-              </div>
-              <!-- Stock Badge -->
-              <div class="absolute top-4 right-4">
-                <span v-if="goods.stockCount <= 5" class="badge badge-warning">
-                  仅剩 {{ goods.stockCount }} 件
-                </span>
-                <span v-else class="badge badge-success">
-                  有货
-                </span>
-              </div>
-              <!-- Timer Overlay -->
-              <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs text-white/70">剩余时间</span>
-                  <span class="text-sm font-semibold text-white font-display">{{ formatTimeLeft(goods.endTime - Date.now()) }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Content -->
-            <div class="p-5">
-              <h3 class="text-lg font-semibold text-[var(--text-primary)] mb-2 line-clamp-1 group-hover:text-primary transition-colors">{{ goods.goodsName }}</h3>
-              <p class="text-sm text-[var(--text-muted)] mb-4 line-clamp-2">{{ goods.goodsTitle }}</p>
-
-              <!-- Price Row -->
-              <div class="flex items-end justify-between mb-4">
-                <div class="flex items-baseline gap-2">
-                  <span class="text-2xl font-bold text-[var(--text-primary)] font-display">¥{{ goods.seckillPrice }}</span>
-                  <span class="text-sm text-[var(--text-muted)] line-through">¥{{ goods.goodsPrice }}</span>
-                </div>
-              </div>
-
-              <!-- Action Button -->
-              <button class="w-full py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-medium transition-all hover:shadow-glow flex items-center justify-center gap-2 group-hover:scale-[1.02]">
-                <span>立即抢购</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
+            <div class="filter-tabs">
+              <button
+                v-for="filter in filters"
+                :key="filter.value"
+                class="filter-btn"
+                :class="{ active: activeFilter === filter.value }"
+                @click="activeFilter = filter.value"
+              >
+                {{ filter.label }}
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- Empty State -->
-        <div v-if="!loading && !error && filteredGoodsList.length === 0" class="text-center py-20">
-          <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-dark-700 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-            </svg>
-          </div>
-          <p class="text-white/50 text-lg">暂无商品</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features Section -->
-    <section class="py-20 relative overflow-hidden">
-      <div class="absolute inset-0 bg-gradient-to-b from-[var(--bg-secondary)] to-[var(--bg-primary)]"></div>
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16">
-          <h2 class="text-3xl md:text-4xl font-bold text-[var(--text-primary)] font-display mb-4">为什么选择我们</h2>
-          <p class="text-[var(--text-muted)] max-w-2xl mx-auto">我们致力于为您提供最优质的购物体验，让您买得放心，用得舒心</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div v-for="(feature, index) in features" :key="index" class="glass-card p-8 rounded-3xl text-center group hover:border-primary/30 transition-all">
-            <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <span class="text-3xl">{{ feature.icon }}</span>
-            </div>
-            <h3 class="text-xl font-semibold text-[var(--text-primary)] mb-3">{{ feature.title }}</h3>
-            <p class="text-[var(--text-muted)]">{{ feature.description }}</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 底部信息 -->
-    <footer class="bg-[var(--bg-secondary)] border-t border-[var(--border-color)] pt-16 pb-8">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-          <!-- Brand -->
-          <div class="md:col-span-1">
-            <div class="flex items-center space-x-3 mb-6">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
+          <!-- Loading State -->
+          <div v-if="loading" class="goods-grid">
+            <div v-for="i in 6" :key="i" class="goods-card skeleton-card">
+              <div class="skeleton-media shimmer"></div>
+              <div class="goods-body">
+                <div class="skeleton-line shimmer" style="width: 70%"></div>
+                <div class="skeleton-line shimmer" style="width: 45%"></div>
+                <div class="skeleton-line shimmer" style="width: 90%; margin-top: 12px"></div>
+                <div class="skeleton-line shimmer" style="width: 60%; margin-top: 8px"></div>
               </div>
-              <span class="text-xl font-bold gradient-text font-display">秒杀商城</span>
-            </div>
-            <p class="text-[var(--text-muted)] mb-6">限时秒杀，抢购不停。每日精选商品，限时特价，抢完即止！</p>
-            <div class="flex space-x-4">
-              <a href="#" class="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/10 dark:hover:bg-white/10 transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
-                </svg>
-              </a>
-              <a href="#" class="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/10 dark:hover:bg-white/10 transition-all">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                </svg>
-              </a>
             </div>
           </div>
 
-          <!-- Links -->
-          <div>
-            <h4 class="text-[var(--text-primary)] font-semibold mb-6">关于我们</h4>
-            <ul class="space-y-3">
-              <li><a href="#" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">公司简介</a></li>
-              <li><a href="#" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">联系我们</a></li>
-              <li><a href="#" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">加入我们</a></li>
-              <li><a href="#" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">商家入驻</a></li>
-            </ul>
+          <!-- Error State -->
+          <div v-else-if="error" class="state-box">
+            <div class="state-icon error">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              </svg>
+            </div>
+            <p class="state-title">商品加载失败</p>
+            <p class="state-desc">{{ error }}</p>
+            <button @click="fetchGoodsList" class="btn-primary">重新加载</button>
           </div>
-          <div>
-            <h4 class="text-[var(--text-primary)] font-semibold mb-6">帮助中心</h4>
-            <ul class="space-y-3">
-              <li><a href="#" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">购物指南</a></li>
-              <li><a href="#" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">支付方式</a></li>
-              <li><a href="#" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">配送方式</a></li>
-              <li><a href="#" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">售后服务</a></li>
-            </ul>
+
+          <!-- Products Grid -->
+          <div v-else class="goods-grid">
+            <article
+              v-for="goods in filteredGoodsList"
+              :key="goods.id"
+              class="goods-card"
+              @click="$router.push(`/goods/${goods.id}`)"
+            >
+              <div class="goods-media">
+                <img :src="goods.goodsImg" :alt="goods.goodsName" />
+                <span class="discount-tag">-{{ Math.round((1 - goods.seckillPrice / goods.goodsPrice) * 100) }}%</span>
+                <span v-if="goods.stockCount <= 5" class="stock-tag low">仅剩 {{ goods.stockCount }} 件</span>
+                <span v-else class="stock-tag">有货</span>
+              </div>
+              <div class="goods-body">
+                <h3 class="goods-name">{{ goods.goodsName }}</h3>
+                <p class="goods-desc">{{ goods.goodsTitle }}</p>
+                <div class="goods-timer">
+                  <span>距结束</span>
+                  <span class="timer-value">{{ formatTimeLeft(goods.endTime - Date.now()) }}</span>
+                </div>
+                <div class="goods-footer">
+                  <div class="price-group">
+                    <span class="price-now"><small>¥</small>{{ goods.seckillPrice }}</span>
+                    <span class="price-old">¥{{ goods.goodsPrice }}</span>
+                  </div>
+                  <button class="buy-btn">
+                    <span>立即抢购</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </article>
           </div>
-          <div>
-            <h4 class="text-[var(--text-primary)] font-semibold mb-6">联系我们</h4>
-            <ul class="space-y-3">
-              <li class="flex items-center gap-3 text-[var(--text-muted)]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                400-123-4567
-              </li>
-              <li class="flex items-center gap-3 text-[var(--text-muted)]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                support@seckill.com
-              </li>
-              <li class="flex items-center gap-3 text-[var(--text-muted)]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                9:00 - 21:00
-              </li>
-            </ul>
+
+          <!-- Empty State -->
+          <div v-if="!loading && !error && filteredGoodsList.length === 0" class="state-box">
+            <div class="state-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20 13V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7m16 0v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5m16 0h-2.586a1 1 0 0 0-.707.293l-2.414 2.414a1 1 0 0 1-.707.293h-3.172a1 1 0 0 1-.707-.293l-2.414-2.414A1 1 0 0 0 6.586 13H4" />
+              </svg>
+            </div>
+            <p class="state-title">暂无商品</p>
+            <p class="state-desc">换个关键词或稍后再来看看</p>
           </div>
+        </section>
+
+        <!-- 服务承诺 -->
+        <section class="service-strip">
+          <div v-for="(feature, index) in features" :key="index" class="service-item">
+            <span class="service-icon">
+              <svg v-if="index === 0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+              <svg v-else-if="index === 1" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+              <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="1" y="3" width="15" height="13" />
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                <circle cx="5.5" cy="18.5" r="2.5" />
+                <circle cx="18.5" cy="18.5" r="2.5" />
+              </svg>
+            </span>
+            <div>
+              <h3 class="service-title">{{ feature.title }}</h3>
+              <p class="service-desc">{{ feature.description }}</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 底部 -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <div class="brand footer-brand-row">
+            <span class="brand-mark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">秒杀商城</span>
+              <span class="brand-sub">GOODSKILL</span>
+            </span>
+          </div>
+          <p class="footer-desc">限时秒杀，抢购不停。每日精选商品，限时特价，抢完即止。</p>
         </div>
-        <div class="border-t border-[var(--border-color)] pt-8 text-center">
-          <p class="text-[var(--text-muted)]">© 2026 秒杀商城. 保留所有权利.</p>
+
+        <div class="footer-col">
+          <h4>关于我们</h4>
+          <ul>
+            <li><a href="#">公司简介</a></li>
+            <li><a href="#">联系我们</a></li>
+            <li><a href="#">加入我们</a></li>
+            <li><a href="#">商家入驻</a></li>
+          </ul>
         </div>
+        <div class="footer-col">
+          <h4>帮助中心</h4>
+          <ul>
+            <li><a href="#">购物指南</a></li>
+            <li><a href="#">支付方式</a></li>
+            <li><a href="#">配送方式</a></li>
+            <li><a href="#">售后服务</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>联系我们</h4>
+          <ul>
+            <li>400-123-4567</li>
+            <li>support@seckill.com</li>
+            <li>9:00 - 21:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 秒杀商城. 保留所有权利.</span>
+        <span>GOODSKILL CUSTOMER</span>
       </div>
     </footer>
   </div>
@@ -444,12 +342,12 @@ const activeFilter = ref('all')
 const showUserMenu = ref(false)
 
 const categories = [
-  { name: '全部商品', icon: '🛍️' },
-  { name: '数码电子', icon: '📱' },
-  { name: '服装鞋包', icon: '👕' },
-  { name: '家居生活', icon: '🏠' },
-  { name: '美妆护肤', icon: '💄' },
-  { name: '运动户外', icon: '⚽' },
+  { name: '全部商品' },
+  { name: '数码电子' },
+  { name: '服装鞋包' },
+  { name: '家居生活' },
+  { name: '美妆护肤' },
+  { name: '运动户外' },
 ]
 
 const filters = [
@@ -460,9 +358,9 @@ const filters = [
 ]
 
 const features = [
-  { icon: '⚡', title: '极速秒杀', description: '限时抢购，手快有手慢无，抢到就是赚到' },
-  { icon: '🛡️', title: '正品保障', description: '100%正品保证，假一赔十，购物无忧' },
-  { icon: '🚚', title: '快速配送', description: '全国包邮，24小时发货，极速送达' },
+  { title: '极速秒杀', description: '限时抢购，手快有手慢无，抢到就是赚到' },
+  { title: '正品保障', description: '100% 正品保证，假一赔十，购物无忧' },
+  { title: '快速配送', description: '全国包邮，24 小时发货，极速送达' },
 ]
 
 const toggleUserMenu = () => {
@@ -573,11 +471,1253 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.scrollbar-hide {
-  -ms-overflow-style: none;
+.shop-page {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+/* ============ 顶部导航 ============ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  color: var(--header-text);
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 60px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--header-text);
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--header-muted);
+  margin-top: 2px;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-link {
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--header-muted);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--header-text);
+}
+
+.nav-link.active {
+  font-weight: 600;
+}
+
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  width: 220px;
+  padding: 0 10px;
+  background: var(--header-input-bg);
+  border: 1px solid var(--header-border);
+  border-radius: var(--radius-sm);
+  color: var(--header-muted);
+  transition: border-color 0.15s ease;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent-primary);
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--header-text);
+  font-size: 13px;
+}
+
+.search-box input::placeholder {
+  color: var(--header-muted);
+}
+
+.header-icon-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--header-border);
+  border-radius: var(--radius-sm);
+  color: var(--header-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.header-icon-btn:hover {
+  color: var(--header-text);
+  background: var(--header-input-bg);
+}
+
+.header-icon-btn .sun-icon,
+.header-icon-btn .moon-icon {
+  position: absolute;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.header-icon-btn .sun-icon {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.6);
+}
+
+.header-icon-btn .moon-icon {
+  opacity: 1;
+}
+
+html.light .header-icon-btn .sun-icon {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+html.light .header-icon-btn .moon-icon {
+  opacity: 0;
+}
+
+.cart-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+}
+
+.user-menu-wrap {
+  position: relative;
+}
+
+.user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 8px 0 4px;
+  background: transparent;
+  border: 1px solid var(--header-border);
+  border-radius: var(--radius-sm);
+  color: var(--header-text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.user-trigger:hover {
+  background: var(--header-input-bg);
+}
+
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--header-input-bg);
+  color: var(--header-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-name {
+  white-space: nowrap;
+}
+
+.user-chevron {
+  color: var(--header-muted);
+}
+
+.user-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 168px;
+  padding: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+  color: var(--text-primary);
+}
+
+.user-dropdown a,
+.user-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.user-dropdown a:hover,
+.user-dropdown button:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.user-dropdown button.danger {
+  color: var(--danger);
+}
+
+.dropdown-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border-light);
+}
+
+/* ============ Hero ============ */
+.hero {
+  background: var(--hero-bg);
+  color: var(--hero-text);
+  border-bottom: 1px solid var(--hero-border);
+}
+
+.hero-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 52px 24px 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 4px 10px;
+  border: 1px solid var(--hero-border);
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--hero-muted);
+}
+
+.kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+
+.hero-title {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: 42px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--hero-text);
+}
+
+.hero-em {
+  color: var(--accent-primary);
+}
+
+.hero-desc {
+  margin: 0 0 26px;
+  max-width: 440px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--hero-muted);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-btn {
+  height: 42px;
+  padding: 0 20px;
+  font-size: 13px;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hero-border);
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-stat strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--hero-text);
+}
+
+.hero-stat span {
+  font-size: 12px;
+  color: var(--hero-muted);
+}
+
+.hero-media {
+  min-width: 0;
+}
+
+.hero-image-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--hero-border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-tertiary);
+  box-shadow: var(--shadow-md);
+}
+
+.hero-image-frame img {
+  display: block;
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+}
+
+.hero-badge {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 9px 13px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.hero-badge-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.hero-badge-value {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ============ 商品目录 ============ */
+.catalog {
+  padding: 26px 0 56px;
+}
+
+.catalog-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.category-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--border-color);
   scrollbar-width: none;
 }
-.scrollbar-hide::-webkit-scrollbar {
+
+.category-row::-webkit-scrollbar {
   display: none;
+}
+
+.category-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.category-index {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.category-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.category-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.category-btn.active .category-index {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.section-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+}
+
+.filter-btn {
+  height: 26px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.filter-btn:hover {
+  color: var(--text-primary);
+}
+
+.filter-btn.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+/* 商品卡片 */
+.goods-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.goods-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.goods-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.goods-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.goods-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.goods-card:hover .goods-media img {
+  transform: scale(1.03);
+}
+
+.discount-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stock-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.stock-tag.low {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.goods-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px 16px;
+}
+
+.goods-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.goods-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.goods-timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 6px 8px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.timer-value {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.goods-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+.price-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.price-now {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent-primary);
+  letter-spacing: -0.02em;
+}
+
+.price-now small {
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 1px;
+}
+
+.price-old {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  font-family: var(--font-mono);
+}
+
+.buy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.buy-btn:hover {
+  background: var(--accent-hover);
+}
+
+/* 加载 / 空态 */
+.skeleton-card {
+  cursor: default;
+}
+
+.skeleton-media {
+  aspect-ratio: 4 / 3;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  margin-top: 4px;
+}
+
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 48px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  text-align: center;
+}
+
+.state-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.state-icon.error {
+  background: var(--danger);
+  color: #fff;
+}
+
+.state-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.state-desc {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 服务承诺 */
+.service-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 36px;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.service-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+  border-right: 1px solid var(--border-light);
+}
+
+.service-item:last-child {
+  border-right: none;
+}
+
+.service-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-light);
+  color: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.service-title {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.service-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* 底部 */
+.site-footer {
+  padding: 36px 0 24px;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 32px;
+}
+
+.footer-brand-row {
+  margin-bottom: 12px;
+  color: var(--text-primary);
+}
+
+.footer-brand-row .brand-name {
+  color: var(--text-primary);
+}
+
+.footer-desc {
+  margin: 0;
+  max-width: 280px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.footer-col h4 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+
+.footer-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-col a,
+.footer-col li {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.footer-col a:hover {
+  color: var(--accent-primary);
+}
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 28px auto 0;
+  padding: 16px 24px 0;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ============ 方案一：工具风细节 ============ */
+html[data-style="tool"] .hero-title {
+  font-size: 40px;
+}
+
+html[data-style="tool"] .hero-image-frame img {
+  height: 320px;
+}
+
+/* ============ 方案二：工业 / 终端风细节 ============ */
+html[data-style="ops"] .brand-mark,
+html[data-style="ops"] .header-icon-btn,
+html[data-style="ops"] .search-box,
+html[data-style="ops"] .user-trigger,
+html[data-style="ops"] .category-btn,
+html[data-style="ops"] .goods-card,
+html[data-style="ops"] .service-strip,
+html[data-style="ops"] .user-dropdown {
+  border-radius: 0;
+}
+
+html[data-style="ops"] .site-nav {
+  gap: 0;
+}
+
+html[data-style="ops"] .nav-link {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 2px solid transparent;
+  padding: 8px 12px;
+}
+
+html[data-style="ops"] .nav-link.active {
+  border-bottom-color: #ff7a1a;
+  color: #ffffff;
+}
+
+html[data-style="ops"] .hero-kicker {
+  border-radius: 0;
+  border-color: #2f363e;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+html[data-style="ops"] .hero-title {
+  font-family: var(--font-mono);
+  font-size: 36px;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+html[data-style="ops"] .hero-em {
+  color: #ff8a3d;
+}
+
+html[data-style="ops"] .hero-btn {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+html[data-style="ops"] .hero-btn.btn-secondary {
+  background: transparent;
+  color: #f2f5f8;
+  border-color: #3a424b;
+}
+
+html[data-style="ops"] .hero-btn.btn-secondary:hover {
+  background: #1a1f24;
+  border-color: #55606b;
+}
+
+html[data-style="ops"] .hero-image-frame {
+  border-color: #2a3038;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+html[data-style="ops"] .hero-image-frame img {
+  height: 320px;
+}
+
+html[data-style="ops"] .hero-badge {
+  border-radius: 0;
+  border-color: #c9ced5;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+html[data-style="ops"] .hero-stat strong {
+  font-family: var(--font-mono);
+}
+
+html[data-style="ops"] .category-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-style="ops"] .category-index {
+  color: var(--text-muted);
+}
+
+html[data-style="ops"] .section-title {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-style="ops"] .filter-tabs {
+  border-radius: 0;
+  border-color: var(--border-color);
+}
+
+html[data-style="ops"] .filter-btn {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+html[data-style="ops"] .goods-card {
+  border-color: var(--border-strong);
+  box-shadow: 3px 3px 0 rgba(12, 14, 17, 0.1);
+}
+
+html[data-style="ops"] .goods-card:hover {
+  box-shadow: 5px 5px 0 rgba(12, 14, 17, 0.16);
+}
+
+html[data-style="ops"] .discount-tag,
+html[data-style="ops"] .stock-tag,
+html[data-style="ops"] .buy-btn,
+html[data-style="ops"] .service-icon {
+  border-radius: 0;
+}
+
+html[data-style="ops"] .buy-btn {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+
+html[data-style="ops"] .service-title {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+}
+
+html[data-style="ops"] .site-footer {
+  border-top-color: var(--border-strong);
+}
+
+/* ============ 方案三：清爽电商风细节 ============ */
+html[data-style="shop"] .hero-title {
+  font-size: 46px;
+  letter-spacing: 0;
+}
+
+html[data-style="shop"] .hero-kicker {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: var(--hero-border);
+  border-radius: 999px;
+}
+
+html[data-style="shop"] .hero-image-frame {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+html[data-style="shop"] .hero-image-frame img {
+  height: 360px;
+}
+
+html[data-style="shop"] .hero-badge {
+  border-radius: var(--radius-md);
+  left: 18px;
+  bottom: 18px;
+}
+
+html[data-style="shop"] .section-title {
+  font-size: 26px;
+  letter-spacing: 0;
+}
+
+html[data-style="shop"] .goods-card {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-style="shop"] .goods-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+html[data-style="shop"] .goods-name {
+  font-size: 17px;
+}
+
+html[data-style="shop"] .price-now {
+  font-family: var(--font-display);
+  font-size: 25px;
+  letter-spacing: 0;
+}
+
+html[data-style="shop"] .buy-btn {
+  border-radius: var(--radius-md);
+  padding: 0 14px;
+}
+
+html[data-style="shop"] .category-btn {
+  border-radius: 999px;
+  padding: 0 15px;
+}
+
+html[data-style="shop"] .category-index {
+  display: none;
+}
+
+html[data-style="shop"] .service-strip {
+  border-radius: var(--radius-lg);
+  background: #fffdf9;
+}
+
+html[data-style="shop"] .service-icon {
+  border-radius: 50%;
+}
+
+html.dark[data-style="shop"] .hero-kicker {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html.dark[data-style="shop"] .service-strip {
+  background: #1c1814;
+}
+
+html.dark[data-style="ops"] .hero-btn.btn-secondary {
+  background: transparent;
+  color: #f2f5f8;
+  border-color: #3a424b;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 1080px) {
+  .goods-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search-box {
+    width: 170px;
+  }
+}
+
+@media (max-width: 920px) {
+  .site-nav {
+    display: none;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 36px 20px 40px;
+  }
+
+  .hero-image-frame img,
+  html[data-style="shop"] .hero-image-frame img,
+  html[data-style="ops"] .hero-image-frame img {
+    height: 280px;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .service-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .service-item {
+    border-right: none;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .service-item:last-child {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .search-box,
+  .user-name,
+  .user-chevron {
+    display: none;
+  }
+
+  .header-inner {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .catalog-inner,
+  .footer-inner {
+    padding: 0 16px;
+  }
+
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .goods-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    padding: 16px 16px 0;
+  }
 }
 </style>

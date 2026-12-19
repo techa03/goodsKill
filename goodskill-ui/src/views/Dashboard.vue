@@ -11,15 +11,22 @@ const currentUser = ref({
   lastLogin: new Date().toLocaleString('zh-CN')
 })
 
+const todayText = new Date().toLocaleDateString('zh-CN', {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+})
+
 const menuItems = ref([
-  { icon: 'home', title: '首页概览', color: '#3b82f6', description: '系统整体状态' },
-  { icon: 'users', title: '用户管理', color: '#22c55e', description: '用户列表和权限' },
-  { icon: 'shopping-cart', title: '订单管理', color: '#f59e0b', description: '订单处理和追踪' },
-  { icon: 'box', title: '商品管理', color: '#ef4444', description: '商品上架和编辑' },
-  { icon: 'bolt', title: '秒杀模拟', color: '#f97316', description: '秒杀策略测试' },
-  { icon: 'chart-line', title: '数据统计', color: '#8b5cf6', description: '销售数据分析' },
-  { icon: 'cog', title: '系统设置', color: '#6b7280', description: '系统参数配置' },
-  { icon: 'shield-alt', title: '安全管理', color: '#14b8a6', description: '权限和安全' }
+  { icon: 'home', title: '首页概览', description: '系统整体状态' },
+  { icon: 'users', title: '用户管理', description: '用户列表和权限' },
+  { icon: 'shopping-cart', title: '订单管理', description: '订单处理和追踪' },
+  { icon: 'box', title: '商品管理', description: '商品上架和编辑' },
+  { icon: 'bolt', title: '秒杀模拟', description: '秒杀策略测试' },
+  { icon: 'chart-line', title: '数据统计', description: '销售数据分析' },
+  { icon: 'cog', title: '系统设置', description: '系统参数配置' },
+  { icon: 'shield-alt', title: '安全管理', description: '权限和安全' }
 ])
 
 const systemStats = ref([
@@ -74,150 +81,115 @@ const getIconPath = (icon) => {
   }
   return icons[icon] || ''
 }
+
+const statIcons = [
+  'M6 2L3 6v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0',
+  'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z',
+  'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01'
+]
 </script>
 
 <template>
   <div class="dashboard-container">
-    <div class="bg-effects">
-      <div class="glow-orb orb-1"></div>
-      <div class="glow-orb orb-2"></div>
-      <div class="grid-overlay"></div>
-    </div>
-    
-    <PageHeader title="控制台" :show-back="false" class="glass-header" />
+    <PageHeader title="控制台" :show-back="false" />
 
     <div class="dashboard-content">
       <main class="dashboard-main">
-        <section class="welcome-section fade-in-up" style="--delay: 0s">
-          <div class="welcome-card">
-            <div class="welcome-text">
-              <h1>早安，{{ currentUser.username }} <span class="wave">👋</span></h1>
-              <p>今天是 {{ new Date().toLocaleDateString('zh-CN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) }}，系统运行平稳。</p>
-            </div>
-            <div class="weather-widget">
-              <span class="weather-icon">☀️</span>
-              <span class="weather-temp">26°C</span>
-            </div>
+        <section class="page-intro">
+          <div class="intro-text">
+            <h2 class="intro-title">早安，{{ currentUser.username }}</h2>
+            <p class="intro-meta">{{ todayText }} · 系统运行平稳</p>
+          </div>
+          <div class="intro-status">
+            <span class="status-dot"></span>
+            <span>服务状态正常</span>
           </div>
         </section>
-        
-        <section class="stats-section fade-in-up" style="--delay: 0.1s">
+
+        <section class="stats-grid">
           <div class="stat-card" v-for="(stat, index) in systemStats" :key="stat.label">
-            <div class="stat-icon-bg" :class="`icon-bg-${index}`">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" v-if="index === 0">
-                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>
-              </svg>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" v-if="index === 1">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>
-              </svg>
-               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" v-if="index === 2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-              </svg>
-               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" v-if="index === 3">
-                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-              </svg>
+            <div class="stat-head">
+              <span class="stat-label">{{ stat.label }}</span>
+              <span class="stat-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path :d="statIcons[index]" />
+                </svg>
+              </span>
             </div>
-            <div class="stat-info">
-              <div class="stat-label">{{ stat.label }}</div>
+            <div class="stat-body">
               <div class="stat-value-group">
-                <div class="stat-value">{{ stat.value }}</div>
-                <div class="stat-change" :class="stat.trend">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <span class="stat-value">{{ stat.value }}</span>
+                <span class="stat-change" :class="stat.trend">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                     <polyline v-if="stat.trend === 'up'" points="18 15 12 9 6 15"/>
                     <polyline v-else points="6 9 12 15 18 9"/>
                   </svg>
                   {{ stat.change }}
-                </div>
+                </span>
               </div>
-            </div>
-            <div class="stat-chart-mini">
-              <!-- 简单的 SVG 迷你图 -->
-               <svg width="60" height="30" viewBox="0 0 60 30" fill="none" stroke="currentColor" stroke-width="2" class="sparkline" :class="stat.trend">
-                  <path d="M0 25 Q10 20 20 22 T40 10 T60 5" v-if="stat.trend === 'up'" />
-                  <path d="M0 5 Q10 10 20 15 T40 20 T60 25" v-else />
-               </svg>
+              <svg width="64" height="26" viewBox="0 0 64 26" fill="none" stroke="currentColor" stroke-width="1.6" class="sparkline" :class="stat.trend">
+                <path d="M1 21 Q12 17 21 19 T42 9 T63 4" v-if="stat.trend === 'up'" />
+                <path d="M1 4 Q12 9 21 13 T42 18 T63 22" v-else />
+              </svg>
             </div>
           </div>
         </section>
 
         <div class="dashboard-grid">
-          <section class="menu-section fade-in-up" style="--delay: 0.2s">
-            <div class="section-header">
-              <h2 class="section-title">快捷功能</h2>
-              <button class="more-btn">查看全部</button>
+          <section class="panel quick-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">快捷功能</h3>
+              <button class="text-btn">查看全部</button>
             </div>
-            <div class="menu-grid">
-              <div
+            <div class="quick-grid">
+              <button
                 v-for="item in menuItems"
                 :key="item.title"
-                class="menu-card"
+                class="quick-item"
                 @click="handleMenuClick(item)"
               >
-                <div class="menu-card-inner">
-                  <div class="menu-icon-wrapper" :style="{ '--icon-color': item.color }">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="menu-svg">
-                      <path :d="getIconPath(item.icon)"/>
-                    </svg>
-                  </div>
-                  <div class="menu-info">
-                    <h3>{{ item.title }}</h3>
-                    <p>{{ item.description }}</p>
-                  </div>
-                  <div class="menu-action">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="5" y1="12" x2="19" y2="12"/>
-                      <polyline points="12 5 19 12 12 19"/>
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="activity-section fade-in-up" style="--delay: 0.3s">
-            <div class="section-header">
-              <h2 class="section-title">最近动态</h2>
-              <button class="refresh-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                   <path d="M23 4v6h-6M1 20v-6h6"/>
-                   <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                <span class="quick-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path :d="getIconPath(item.icon)"/>
+                  </svg>
+                </span>
+                <span class="quick-info">
+                  <span class="quick-title">{{ item.title }}</span>
+                  <span class="quick-desc">{{ item.description }}</span>
+                </span>
+                <svg class="quick-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
                 </svg>
               </button>
             </div>
-            <div class="activity-card">
-              <div class="activity-list">
-                <div
-                  v-for="(activity, index) in recentActivities"
-                  :key="index"
-                  class="activity-item"
-                >
-                  <div class="activity-timeline-line"></div>
-                  <div class="activity-icon-box" :class="activity.type">
-                    <svg v-if="activity.type === 'add'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="12" y1="5" x2="12" y2="19"/>
-                      <line x1="5" y1="12" x2="19" y2="12"/>
-                    </svg>
-                    <svg v-else-if="activity.type === 'order'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-3-4z"/>
-                    </svg>
-                    <svg v-else-if="activity.type === 'stock'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                       <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                    </svg>
-                    <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                      <polyline points="22 4 12 14.01 9 11.01"/>
-                    </svg>
+          </section>
+
+          <section class="panel activity-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">最近动态</h3>
+              <button class="text-btn icon-only" title="刷新">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M23 4v6h-6M1 20v-6h6"/>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+              </button>
+            </div>
+            <div class="activity-list">
+              <div
+                v-for="(activity, index) in recentActivities"
+                :key="index"
+                class="activity-item"
+              >
+                <span class="activity-dot" :class="activity.type"></span>
+                <div class="activity-content">
+                  <div class="activity-line">
+                    <span class="activity-user">{{ activity.user }}</span>
+                    <span class="activity-action">{{ activity.action }}</span>
+                    <span class="activity-target">{{ activity.target }}</span>
                   </div>
-                  <div class="activity-content">
-                    <div class="activity-header">
-                      <span class="activity-user">{{ activity.user }}</span>
-                      <span class="activity-time">{{ activity.time }}</span>
-                    </div>
-                    <div class="activity-detail">
-                      <span class="activity-action">{{ activity.action }}</span>
-                      <span class="activity-target">{{ activity.target }}</span>
-                    </div>
-                  </div>
+                  <div class="activity-time">{{ activity.time }}</div>
                 </div>
               </div>
             </div>
@@ -229,224 +201,153 @@ const getIconPath = (icon) => {
 </template>
 
 <style scoped>
-/* 全局容器 & 背景特效 */
 .dashboard-container {
-  min-height: calc(100vh - 80px);
-  background: var(--bg-primary);
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  position: relative;
   overflow: hidden;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg-primary);
+  font-family: var(--font-sans);
 }
 
-.bg-effects {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-
-.glow-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.6;
-}
-
-.orb-1 {
-  top: -100px;
-  right: -100px;
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.2) 0%, rgba(14, 165, 233, 0) 70%);
-  animation: float-orb 20s ease-in-out infinite alternate;
-}
-
-.orb-2 {
-  bottom: -50px;
-  left: -50px;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0) 70%);
-  animation: float-orb 25s ease-in-out infinite alternate-reverse;
-}
-
-.grid-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: 
-    linear-gradient(rgba(226, 232, 240, 0.4) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(226, 232, 240, 0.4) 1px, transparent 1px);
-  background-size: 40px 40px;
-  opacity: 0.5;
-}
-
-[data-theme="dark"] .grid-overlay {
-  background-image: 
-    linear-gradient(rgba(71, 85, 105, 0.4) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(71, 85, 105, 0.4) 1px, transparent 1px);
-}
-
-@keyframes float-orb {
-  0% { transform: translate(0, 0); }
-  100% { transform: translate(30px, 50px); }
-}
-
-/* 玻璃头部 */
-/* 玻璃头部样式已移至PageHeader组件 */
-
-/* 仪表盘内容区 */
 .dashboard-content {
   flex: 1;
-  padding: 32px 40px;
+  min-height: 0;
   overflow-y: auto;
-  position: relative;
-  z-index: 1;
+  padding: 24px 28px 72px;
 }
 
 .dashboard-main {
-  max-width: 1400px;
+  max-width: 1280px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 20px;
 }
 
-/* 欢迎卡片 */
-.welcome-card {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  border-radius: 24px;
-  padding: 32px 40px;
-  color: white;
+/* 页面引导 */
+.page-intro {
   display: flex;
+  align-items: flex-end;
   justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.3);
-  position: relative;
-  overflow: hidden;
+  gap: 16px;
+  padding-bottom: 4px;
 }
 
-.welcome-card::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05));
-  pointer-events: none;
-}
-
-.welcome-text h1 {
-  font-size: 28px;
+.intro-title {
+  font-size: 22px;
   font-weight: 700;
-  margin-bottom: 8px;
-  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+  font-family: var(--font-display);
 }
 
-.wave {
-  display: inline-block;
-  animation: wave 2.5s infinite;
-  transform-origin: 70% 70%;
+.intro-meta {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  margin: 0;
 }
 
-@keyframes wave {
-  0% { transform: rotate(0deg); }
-  10% { transform: rotate(14deg); }
-  20% { transform: rotate(-8deg); }
-  30% { transform: rotate(14deg); }
-  40% { transform: rotate(-4deg); }
-  50% { transform: rotate(10deg); }
-  60% { transform: rotate(0deg); }
-  100% { transform: rotate(0deg); }
-}
-
-.welcome-text p {
-  font-size: 15px;
-  color: #94a3b8;
-  font-weight: 400;
-}
-
-.weather-widget {
-  display: flex;
+.intro-status {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  padding: 10px 20px;
-  border-radius: 100px;
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 5px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--bg-secondary);
+  font-family: var(--font-mono);
 }
 
-.weather-icon {
-  font-size: 24px;
+html[data-style="ops"] .intro-status {
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
 }
 
-.weather-temp {
-  font-size: 18px;
-  font-weight: 600;
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success-color);
 }
 
-/* 统计卡片 */
-.stats-section {
+html[data-style="ops"] .status-dot {
+  border-radius: 1px;
+}
+
+/* 指标卡 */
+.stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .stat-card {
   background: var(--bg-secondary);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
-  border: 1px solid var(--border-light);
-  position: relative;
-  overflow: hidden;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--border-color);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
-.stat-icon-bg {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+html[data-style="ops"] .stat-card,
+html[data-style="ops"] .panel {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.icon-bg-0 { background: #eff6ff; color: #3b82f6; }
-.icon-bg-1 { background: #f0fdf4; color: #22c55e; }
-.icon-bg-2 { background: #fff7ed; color: #f97316; }
-.icon-bg-3 { background: #fef2f2; color: #ef4444; }
-
-.stat-info {
-  flex: 1;
-  min-width: 0;
+  justify-content: space-between;
 }
 
 .stat-label {
-  font-size: 13px;
-  color: var(--text-secondary);
+  font-size: 12px;
   font-weight: 500;
-  margin-bottom: 6px;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+html[data-style="ops"] .stat-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.stat-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .stat-value-group {
@@ -457,198 +358,200 @@ const getIconPath = (icon) => {
 }
 
 .stat-value {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
   color: var(--text-primary);
   letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-style="ops"] .stat-value {
+  font-family: var(--font-mono);
+  font-weight: 600;
 }
 
 .stat-change {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 6px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
 }
 
 .stat-change.up {
-  background: var(--success-light);
   color: var(--success-color);
+  background: var(--success-light);
 }
 
 .stat-change.down {
+  color: var(--danger-color);
   background: var(--danger-light);
+}
+
+.sparkline {
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.sparkline.up {
+  color: var(--success-color);
+}
+
+.sparkline.down {
   color: var(--danger-color);
 }
 
-.stat-chart-mini {
-  position: absolute;
-  bottom: 24px;
-  right: 24px;
-  opacity: 0.5;
-}
-
-.sparkline.up { color: var(--success-color); }
-.sparkline.down { color: var(--danger-color); }
-
-/* 仪表盘网格布局 */
+/* 内容网格 */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  gap: 14px;
+  align-items: start;
 }
 
-/* 通用区块头 */
-.section-header {
+.panel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px 18px;
+}
+
+.panel-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-light);
 }
 
-.section-title {
-  font-size: 18px;
+.panel-title {
+  font-size: 14px;
   font-weight: 600;
-  color: #0f172a;
-  letter-spacing: -0.01em;
-  display: flex;
+  color: var(--text-primary);
+  margin: 0;
+  font-family: var(--font-display);
+}
+
+html[data-style="ops"] .panel-title {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+}
+
+.text-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast);
+}
+
+.text-btn:hover {
+  color: var(--accent-primary);
+}
+
+.text-btn.icon-only {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+/* 快捷功能 */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-.section-title::before {
-  content: '';
-  display: block;
-  width: 4px;
-  height: 18px;
-  background: #3b82f6;
-  border-radius: 2px;
-}
-
-.more-btn, .refresh-btn {
-  background: none;
-  border: none;
-  color: #64748b;
-  font-size: 13px;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.more-btn:hover, .refresh-btn:hover {
-  color: #3b82f6;
-}
-
-/* 菜单卡片 */
-.menu-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.menu-card {
-  background: var(--bg-secondary);
-  border-radius: 20px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow-sm);
-  position: relative;
-  overflow: hidden;
-}
-
-.menu-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
+.quick-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  height: 4px;
-  background: var(--icon-color, #3b82f6);
-  opacity: 0;
-  transition: opacity 0.3s;
+  padding: 10px 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+  font-family: inherit;
 }
 
-.menu-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
+.quick-item:hover {
+  background: var(--bg-tertiary);
   border-color: var(--border-color);
 }
 
-.menu-card:hover::before {
-  opacity: 1;
-}
-
-.menu-card-inner {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.menu-icon-wrapper {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+.quick-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
   background: var(--bg-tertiary);
-  display: flex;
+  color: var(--text-secondary);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
-  color: var(--icon-color);
-  transition: all 0.3s ease;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-.menu-card:hover .menu-icon-wrapper {
-  background: var(--icon-color);
-  color: white;
-  transform: scale(1.1) rotate(-5deg);
+.quick-item:hover .quick-icon {
+  background: var(--accent-light);
+  color: var(--accent-primary);
 }
 
-.menu-info h3 {
-  font-size: 16px;
+.quick-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.quick-title {
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: 6px;
+  line-height: 1.35;
 }
 
-.menu-info p {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-  margin-bottom: 20px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.menu-action {
-  margin-top: auto;
-  align-self: flex-end;
+.quick-desc {
+  font-size: 12px;
   color: var(--text-tertiary);
-  transition: all 0.3s;
-  transform: translateX(-5px);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quick-arrow {
+  color: var(--text-tertiary);
   opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  flex-shrink: 0;
 }
 
-.menu-card:hover .menu-action {
-  color: var(--icon-color);
-  transform: translateX(0);
+.quick-item:hover .quick-arrow {
   opacity: 1;
+  transform: translateX(0);
+  color: var(--accent-primary);
 }
 
-/* 动态列表 */
-.activity-card {
-  background: var(--bg-secondary);
-  border-radius: 20px;
-  padding: 24px;
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow-md);
-  height: fit-content;
-}
-
+/* 最近动态 */
 .activity-list {
   display: flex;
   flex-direction: column;
@@ -656,129 +559,105 @@ const getIconPath = (icon) => {
 
 .activity-item {
   display: flex;
-  gap: 16px;
-  padding-bottom: 24px;
-  position: relative;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-light);
 }
 
-.activity-item:last-child {
-  padding-bottom: 0;
-}
-
-.activity-timeline-line {
-  position: absolute;
-  top: 32px;
-  left: 18px;
-  bottom: -8px;
-  width: 2px;
-  background: var(--border-light);
-}
-
-.activity-item:last-child .activity-timeline-line {
-  display: none;
-}
-
-.activity-icon-box {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-  background: var(--bg-secondary);
-  border: 2px solid var(--bg-secondary);
-  box-shadow: var(--shadow-sm);
-}
-
-.activity-icon-box.add { background: var(--success-light); color: var(--success-color); }
-.activity-icon-box.order { background: var(--warning-light); color: var(--warning-color); }
-.activity-icon-box.stock { background: var(--danger-light); color: var(--danger-color); }
-.activity-icon-box.approve { background: var(--accent-light); color: var(--accent-secondary); }
-
-.activity-content {
-  flex: 1;
+.activity-item:first-child {
   padding-top: 2px;
 }
 
-.activity-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 4px;
+.activity-item:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
 }
 
-.activity-user {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
+.activity-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+  background: var(--text-tertiary);
 }
 
-.activity-time {
-  font-size: 12px;
-  color: var(--text-tertiary);
+html[data-style="ops"] .activity-dot {
+  border-radius: 1px;
 }
 
-.activity-detail {
+.activity-dot.add { background: var(--success-color); }
+.activity-dot.order { background: var(--warning-color); }
+.activity-dot.stock { background: var(--danger-color); }
+.activity-dot.approve { background: var(--accent-primary); }
+
+.activity-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-line {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.activity-user {
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .activity-target {
   color: var(--accent-primary);
   font-weight: 500;
-  margin-left: 6px;
 }
 
-/* 动画 */
-.fade-in-up {
-  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  opacity: 0;
-  transform: translateY(20px);
-  animation-delay: var(--delay, 0s);
+.activity-time {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  font-family: var(--font-mono);
 }
 
-@keyframes fadeInUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+html[data-style="shop"] .intro-title {
+  font-size: 24px;
+}
+
+html[data-style="shop"] .panel {
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-style="shop"] .quick-item {
+  border-color: var(--border-color);
+}
+
+@media (max-width: 1180px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
 
-/* 响应式 */
-@media (max-width: 1280px) {
-  .menu-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 1024px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
-  
-  .stats-section {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .dashboard-content {
-    padding: 24px 20px;
+    padding: 18px 16px 72px;
   }
-  
-  .stats-section {
-    grid-template-columns: 1fr;
-  }
-  
-  .menu-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .welcome-card {
+
+  .page-intro {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
+  }
+
+  .stats-grid,
+  .quick-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

@@ -3,6 +3,9 @@ import App from './App.vue'
 import router from './router'
 import './style.css'
 import { useUserStore } from './stores'
+import { initStyle } from './utils/styleTheme'
+
+initStyle()
 
 const app = createApp(App)
 
