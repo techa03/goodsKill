@@ -7,55 +7,31 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#6366f1',
-        secondary: '#8b5cf6',
-        accent: '#06b6d4',
-        danger: '#ef4444',
-        warning: '#f59e0b',
-        success: '#10b981',
-        info: '#3b82f6',
-        dark: {
-          900: '#0a0a0f',
-          800: '#12121a',
-          700: '#1a1a25',
-          600: '#252535',
-          500: '#3a3a4a',
-        },
-        glass: {
-          light: 'rgba(255, 255, 255, 0.05)',
-          medium: 'rgba(255, 255, 255, 0.1)',
-          heavy: 'rgba(255, 255, 255, 0.15)',
-        }
+        primary: '#2563eb',
+        secondary: '#2563eb',
+        accent: '#0e7490',
+        danger: '#c92a2a',
+        warning: '#b45309',
+        success: '#1a7f37',
+        info: '#2563eb',
       },
       fontFamily: {
-        sans: ['Outfit', 'system-ui', 'sans-serif'],
-        display: ['Space Grotesk', 'sans-serif'],
+        sans: ['Inter', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
+        display: ['Inter', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
-        '2xl': '1rem',
-        '3xl': '1.5rem',
-        '4xl': '2rem',
+        '2xl': '8px',
+        '3xl': '8px',
+        '4xl': '10px',
       },
       boxShadow: {
-        'glow': '0 0 40px rgba(99, 102, 241, 0.3)',
-        'glow-lg': '0 0 60px rgba(99, 102, 241, 0.4)',
-        'card': '0 8px 32px rgba(0, 0, 0, 0.4)',
-        'card-hover': '0 12px 48px rgba(0, 0, 0, 0.5)',
-      },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+        'card': '0 1px 3px rgba(16, 24, 40, 0.08)',
+        'card-hover': '0 4px 14px rgba(16, 24, 40, 0.08)',
       },
       animation: {
-        'float': 'float 6s ease-in-out infinite',
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'shimmer': 'shimmer 2s linear infinite',
+        'shimmer': 'shimmer 1.4s linear infinite',
       },
       keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
         shimmer: {
           '0%': { backgroundPosition: '-200% 0' },
           '100%': { backgroundPosition: '200% 0' },

@@ -639,7 +639,7 @@ onUnmounted(() => {
         </button>
       </div>
       <div class="chat-tips">
-        <span>💡 提示：你可以询问AI助手执行秒杀操作、查询系统状态等</span>
+        <span>提示：你可以询问 AI 助手执行秒杀操作、查询系统状态等</span>
       </div>
     </div>
   </div>
@@ -653,7 +653,7 @@ onUnmounted(() => {
   height: 56px;
   border-radius: 18px;
   background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(12px);
+  backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.15);
   display: flex;
   align-items: center;
@@ -720,7 +720,7 @@ onUnmounted(() => {
   transform: translate(-50%, -50%);
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle, var(--accent-primary) 0%, transparent 70%);
+  background: transparent;
   opacity: 0.2;
   filter: blur(10px);
   pointer-events: none;
@@ -763,8 +763,8 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--accent-light) 100%);
-  backdrop-filter: blur(20px);
+  background: var(--bg-secondary);
+  backdrop-filter: none;
   color: var(--text-primary);
   cursor: move;
   user-select: none;
@@ -935,8 +935,8 @@ onUnmounted(() => {
 }
 
 .quick-action-btn:hover {
-  border-color: #0ea5e9;
-  color: #0ea5e9;
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(14, 165, 233, 0.1);
 }
@@ -975,13 +975,13 @@ onUnmounted(() => {
 }
 
 .ai-avatar {
-  background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+  background: var(--accent-primary);
   color: white;
 }
 
 .user-avatar {
   background: white;
-  color: #4f46e5;
+  color: var(--accent-primary);
   border: 1px solid rgba(226, 232, 240, 0.8);
 }
 
@@ -1001,7 +1001,7 @@ onUnmounted(() => {
 }
 
 .message.user .message-content {
-  background: #4f46e5;
+  background: var(--accent-primary);
   color: white;
   border-radius: 12px 12px 4px 12px;
 }
@@ -1114,13 +1114,13 @@ onUnmounted(() => {
 }
 
 .message-text a {
-  color: #0ea5e9;
+  color: var(--accent-primary);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .message-text a:hover {
-  color: #2563eb;
+  color: var(--accent-primary);
   text-decoration: underline;
 }
 
@@ -1216,7 +1216,7 @@ onUnmounted(() => {
   display: inline-block;
   width: 4px;
   height: 14px;
-  background-color: #0ea5e9;
+  background-color: var(--accent-primary);
   margin-left: 2px;
   vertical-align: middle;
   animation: blink 1s step-end infinite;
@@ -1245,7 +1245,7 @@ onUnmounted(() => {
   width: 12px;
   height: 12px;
   border: 2px solid rgba(14, 165, 233, 0.2);
-  border-top-color: #0ea5e9;
+  border-top-color: var(--accent-primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -1273,7 +1273,7 @@ onUnmounted(() => {
 
 .input-container:focus-within {
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
-  border-color: #0ea5e9;
+  border-color: var(--accent-primary);
   transform: translateY(-1px);
 }
 
@@ -1303,7 +1303,7 @@ onUnmounted(() => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+  background: var(--accent-primary);
   color: white;
   border: none;
   display: flex;
@@ -1317,7 +1317,7 @@ onUnmounted(() => {
 }
 
 .send-button:hover:not(:disabled) {
-  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  background: var(--accent-primary);
   transform: translateY(-50%) scale(1.05);
   box-shadow: 0 6px 16px rgba(14, 165, 233, 0.4);
 }
@@ -1408,5 +1408,318 @@ onUnmounted(() => {
   .message-text {
     font-size: 13px;
   }
+}
+
+/* ===== 工具风收口 ===== */
+.ai-assistant-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: none;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.ai-assistant-icon:hover {
+  transform: none;
+  background: var(--accent-light);
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.ai-assistant-icon.is-active {
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  border-color: var(--accent-primary);
+  transform: none;
+}
+
+.pulse-ring,
+.icon-glow {
+  display: none;
+}
+
+.ai-chat-window {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  backdrop-filter: none;
+}
+
+.ai-chat-window:hover,
+.ai-chat-window.dragging {
+  box-shadow: var(--shadow-xl);
+  transform: none;
+}
+
+.chat-header {
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: none;
+}
+
+.chat-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+
+.btn {
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-outline {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-outline:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  transform: none;
+}
+
+.close-button {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.close-button:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  transform: none;
+}
+
+.chat-body {
+  background: var(--bg-primary);
+}
+
+.empty-state {
+  color: var(--text-tertiary);
+}
+
+.empty-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-tertiary);
+  box-shadow: none;
+  margin-bottom: 14px;
+}
+
+.empty-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.empty-state h3 {
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.empty-state p {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  margin-bottom: 18px;
+}
+
+.quick-action-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  box-shadow: none;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+
+.quick-action-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--accent-light);
+  transform: none;
+  box-shadow: none;
+}
+
+.message {
+  animation: none;
+}
+
+.message-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.message-avatar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ai-avatar {
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+}
+
+.user-avatar {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.system-avatar {
+  background: var(--danger-light);
+  color: var(--danger-color);
+}
+
+.message-content {
+  max-width: 78%;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.message.user .message-content {
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  border-radius: var(--radius-md);
+}
+
+.message.ai .message-content {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.message.system-message .message-content {
+  background: var(--danger-light);
+  color: var(--danger-color);
+  border: 1px solid var(--danger-color);
+  font-size: 12px;
+  padding: 7px 10px;
+}
+
+.message-text code,
+.message-text pre {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+}
+
+.message-text a {
+  color: var(--accent-primary);
+}
+
+.message-text a:hover {
+  color: var(--accent-hover);
+}
+
+.message-text th,
+.message-text td {
+  border-color: var(--border-color);
+}
+
+.message-text th {
+  background: var(--bg-tertiary);
+}
+
+.streaming-text::after {
+  background-color: var(--accent-primary);
+}
+
+.loading-message {
+  color: var(--text-tertiary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+
+.loading-spinner {
+  border-color: var(--border-color);
+  border-top-color: var(--accent-primary);
+}
+
+.chat-footer {
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+}
+
+.input-container {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.input-container:focus-within {
+  border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
+  transform: none;
+}
+
+.message-input {
+  padding: 9px 44px 9px 12px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.message-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.send-button {
+  right: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  box-shadow: none;
+  transition: background var(--transition-fast);
+}
+
+.send-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-50%);
+  box-shadow: none;
+}
+
+.send-button:disabled {
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
+  box-shadow: none;
+}
+
+.chat-tips {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.chat-body::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-[var(--bg-primary)] transition-colors duration-300">
+  <div class="shop-page">
     <!-- 确认弹窗 -->
     <ConfirmDialog
       :visible="showConfirmDialog"
@@ -11,341 +11,264 @@
       @cancel="showConfirmDialog = false"
     />
 
-    <!-- 导航栏 -->
-    <nav class="fixed top-0 left-0 right-0 z-50 glass-card border-b border-[var(--border-color)]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16 items-center">
-          <div class="flex items-center">
-            <router-link to="/" class="flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-glow">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[var(--text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+    <ShopHeader active="orders" />
+
+    <main class="page-main narrow">
+      <nav class="breadcrumb">
+        <router-link to="/">首页</router-link>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+        <router-link to="/orders">我的订单</router-link>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+        <span class="current">订单详情</span>
+      </nav>
+
+      <!-- Loading State -->
+      <div v-if="loading" class="panel detail-skeleton">
+        <div class="skeleton-line shimmer" style="width: 28%; height: 22px"></div>
+        <div class="skeleton-line shimmer" style="width: 20%"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-thumb shimmer"></div>
+          <div class="skeleton-col">
+            <div class="skeleton-line shimmer" style="width: 55%; height: 18px"></div>
+            <div class="skeleton-line shimmer" style="width: 40%"></div>
+            <div class="skeleton-line shimmer" style="width: 25%; height: 18px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div v-else-if="error" class="state-box">
+        <div class="state-icon danger">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          </svg>
+        </div>
+        <p class="state-title">订单加载失败</p>
+        <p class="state-desc">{{ error }}</p>
+        <button @click="fetchOrderDetail" class="btn-primary">重新加载</button>
+      </div>
+
+      <!-- Order Detail Content -->
+      <template v-else-if="currentOrder">
+        <!-- 状态与进度 -->
+        <section class="panel status-card">
+          <div class="status-head">
+            <div>
+              <h1 class="page-title">订单详情</h1>
+              <div class="order-id-row">
+                <span>订单号</span>
+                <code>{{ currentOrder.id }}</code>
+                <button @click="copyOrderId" class="copy-btn" title="复制订单号">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="9" y="9" width="11" height="11" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <span class="status-pill" :class="getStatusStyle(currentOrder.state)">
+              <span class="status-dot" :class="getStatusDotColor(currentOrder.state)"></span>
+              {{ currentOrder.stateDesc || '待支付' }}
+            </span>
+          </div>
+
+          <div class="steps">
+            <div class="steps-line"></div>
+            <div
+              v-for="(step, index) in orderSteps"
+              :key="index"
+              class="step"
+              :class="{ completed: step.completed }"
+            >
+              <div class="step-dot">
+                <svg v-if="step.completed" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M5 13l4 4L19 7" />
                 </svg>
+                <span v-else>{{ index + 1 }}</span>
               </div>
-              <span class="text-xl font-bold gradient-text font-display">秒杀商城</span>
-            </router-link>
-          </div>
-          <div class="flex items-center space-x-4">
-            <router-link to="/" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] px-4 py-2 rounded-xl text-sm font-medium transition-all hover:bg-black/5 dark:hover:bg-white/5">首页</router-link>
-            <router-link to="/orders" class="text-[var(--text-primary)] px-4 py-2 rounded-xl text-sm font-medium bg-black/5 dark:bg-white/10">我的订单</router-link>
-            <!-- 主题切换 -->
-            <button @click="toggleTheme" class="theme-toggle" title="切换主题">
-              <svg class="sun-icon w-5 h-5 text-[var(--text-primary)]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-              <svg class="moon-icon w-5 h-5 text-[var(--text-primary)]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            </button>
-            <button @click="handleLogout" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] px-4 py-2 rounded-xl text-sm font-medium transition-all hover:bg-black/5 dark:hover:bg-white/5">退出登录</button>
-          </div>
-        </div>
-      </div>
-    </nav>
-
-    <!-- 订单详情 -->
-    <div class="pt-24 pb-12">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Breadcrumb -->
-        <div class="flex items-center gap-2 text-sm text-[var(--text-muted)] mb-8">
-          <router-link to="/" class="hover:text-[var(--text-primary)] transition-colors">首页</router-link>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-          <router-link to="/orders" class="hover:text-[var(--text-primary)] transition-colors">我的订单</router-link>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-          <span class="text-[var(--text-secondary)]">订单详情</span>
-        </div>
-
-        <!-- Loading State -->
-        <div v-if="loading" class="glass-card rounded-3xl p-8">
-          <div class="space-y-6">
-            <div class="h-8 shimmer rounded w-1/3"></div>
-            <div class="h-4 shimmer rounded w-1/4"></div>
-            <div class="border-t border-white/5 pt-6">
-              <div class="flex gap-6">
-                <div class="w-32 h-32 rounded-2xl shimmer flex-shrink-0"></div>
-                <div class="flex-1 space-y-3">
-                  <div class="h-6 shimmer rounded w-2/3"></div>
-                  <div class="h-4 shimmer rounded w-1/2"></div>
-                  <div class="h-8 shimmer rounded w-32"></div>
-                </div>
-              </div>
+              <span class="step-label">{{ step.label }}</span>
+              <span v-if="step.time" class="step-time">{{ step.time }}</span>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Error State -->
-        <div v-else-if="error" class="text-center py-20">
-          <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-danger/10 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <p class="text-[var(--text-muted)] text-lg">{{ error }}</p>
-          <button @click="fetchOrderDetail" class="mt-4 btn-primary px-6 py-3 rounded-xl">重新加载</button>
-        </div>
-
-        <!-- Order Detail Content -->
-        <div v-else-if="currentOrder" class="space-y-6">
-          <!-- Order Status Card -->
-          <div class="glass-card rounded-3xl p-8">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-              <div>
-                <h1 class="text-2xl font-bold text-[var(--text-primary)] font-display mb-2">订单详情</h1>
-                <div class="flex items-center gap-2 text-[var(--text-muted)]">
-                  <span>订单号:</span>
-                  <span class="font-mono text-[var(--text-primary)]">{{ currentOrder.id }}</span>
-                  <button
-                    @click="copyOrderId"
-                    class="ml-2 p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-                    title="复制订单号"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                  </button>
+        <div class="detail-columns">
+          <!-- 左侧：商品与订单信息 -->
+          <div class="detail-main">
+            <section class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title">商品信息</h3>
+              </div>
+              <div class="product-row">
+                <div class="product-thumb">
+                  <img
+                    :src="currentOrder.goodsImg || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=200&h=200&fit=crop'"
+                    :alt="currentOrder.goodsName"
+                  />
+                </div>
+                <div class="product-info">
+                  <h4>{{ currentOrder.goodsName || '商品名称' }}</h4>
+                  <p>{{ currentOrder.goodsTitle || '商品描述' }}</p>
+                  <div class="price-row">
+                    <span class="price-now">¥{{ currentOrder.seckillPrice || 0 }}</span>
+                    <span class="price-old">¥{{ (currentOrder.seckillPrice || 0) * 1.2 }}</span>
+                    <span class="badge badge-accent">-20%</span>
+                  </div>
                 </div>
               </div>
-              <div :class="[
-                'flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium',
-                getStatusStyle(currentOrder.state)
-              ]">
-                <span class="w-2 h-2 rounded-full" :class="getStatusDotColor(currentOrder.state)"></span>
-                {{ currentOrder.stateDesc || '待支付' }}
-              </div>
-            </div>
+            </section>
 
-            <!-- Progress Steps -->
-            <div class="relative">
-              <div class="absolute top-5 left-0 right-0 h-0.5 bg-[var(--border-color)]"></div>
-              <div class="relative flex justify-between">
-                <div
-                  v-for="(step, index) in orderSteps"
-                  :key="index"
-                  class="flex flex-col items-center"
-                  :class="[
-                    step.completed ? 'text-primary' : 'text-[var(--text-muted)]'
-                  ]"
+            <section class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title">订单信息</h3>
+              </div>
+              <div class="kv-grid">
+                <div class="kv">
+                  <span>订单编号</span>
+                  <strong class="mono">{{ currentOrder.id }}</strong>
+                </div>
+                <div class="kv">
+                  <span>创建时间</span>
+                  <strong>{{ formatTime(currentOrder.createTime) }}</strong>
+                </div>
+                <div class="kv">
+                  <span>用户手机</span>
+                  <strong class="mono">{{ maskPhone(currentOrder.userPhone) }}</strong>
+                </div>
+                <div class="kv">
+                  <span>支付方式</span>
+                  <strong>{{ currentOrder.alipayTradeNo ? '支付宝' : '待支付' }}</strong>
+                </div>
+                <div v-if="currentOrder.alipayTradeNo" class="kv">
+                  <span>支付流水</span>
+                  <strong class="mono">{{ currentOrder.alipayTradeNo }}</strong>
+                </div>
+                <div class="kv">
+                  <span>订单状态</span>
+                  <strong class="status-text" :class="getStatusTextColor(currentOrder.state)">
+                    {{ currentOrder.stateDesc || '待支付' }}
+                  </strong>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- 右侧：支付与帮助 -->
+          <aside class="detail-side">
+            <section class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title">支付信息</h3>
+              </div>
+              <div class="amount-list">
+                <div class="amount-row">
+                  <span>商品金额</span>
+                  <span>¥{{ (currentOrder.seckillPrice || 0) * 1.2 }}</span>
+                </div>
+                <div class="amount-row">
+                  <span>优惠金额</span>
+                  <span class="amount-discount">-¥{{ ((currentOrder.seckillPrice || 0) * 0.2).toFixed(2) }}</span>
+                </div>
+                <div class="amount-row">
+                  <span>运费</span>
+                  <span>¥0.00</span>
+                </div>
+                <div class="amount-total">
+                  <span>实付金额</span>
+                  <strong>¥{{ currentOrder.seckillPrice || 0 }}</strong>
+                </div>
+              </div>
+
+              <div class="side-actions">
+                <button
+                  v-if="currentOrder.state === 1"
+                  @click="handlePay"
+                  :disabled="isPaying"
+                  class="btn-primary btn-lg pay-btn"
                 >
-                  <div
-                    class="w-10 h-10 rounded-full flex items-center justify-center mb-3 transition-all"
-                    :class="[
-                      step.completed
-                        ? 'bg-gradient-to-br from-primary to-secondary shadow-glow'
-                        : 'bg-[var(--bg-secondary)] border border-[var(--border-color)]'
-                    ]"
-                  >
-                    <svg v-if="step.completed" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[var(--text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span v-else class="text-sm font-medium">{{ index + 1 }}</span>
-                  </div>
-                  <span class="text-sm font-medium">{{ step.label }}</span>
-                  <span v-if="step.time" class="text-xs text-[var(--text-muted)] mt-1">{{ step.time }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Left Column: Product Info -->
-            <div class="lg:col-span-2 space-y-6">
-              <!-- Product Card -->
-              <div class="glass-card rounded-3xl p-6">
-                <h3 class="text-lg font-semibold text-[var(--text-primary)] mb-6 flex items-center gap-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                  <span v-if="isPaying" class="btn-spinner"></span>
+                  <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <path d="M2 10h20" />
                   </svg>
-                  商品信息
-                </h3>
-                <div class="flex gap-6">
-                  <div class="w-32 h-32 rounded-2xl overflow-hidden bg-[var(--bg-secondary)] flex-shrink-0">
-                    <img
-                      :src="currentOrder.goodsImg || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=200&h=200&fit=crop'"
-                      :alt="currentOrder.goodsName"
-                      class="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <h4 class="text-lg font-semibold text-[var(--text-primary)] mb-2">{{ currentOrder.goodsName || '商品名称' }}</h4>
-                    <p class="text-[var(--text-muted)] text-sm mb-4">{{ currentOrder.goodsTitle || '商品描述' }}</p>
-                    <div class="flex items-center gap-4">
-                      <span class="text-2xl font-bold text-[var(--text-primary)] font-display">¥{{ currentOrder.seckillPrice || 0 }}</span>
-                      <span class="text-[var(--text-muted)] line-through">¥{{ (currentOrder.seckillPrice || 0) * 1.2 }}</span>
-                      <span class="badge badge-danger">-20%</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Order Info -->
-              <div class="glass-card rounded-3xl p-6">
-                <h3 class="text-lg font-semibold text-[var(--text-primary)] mb-6 flex items-center gap-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  {{ isPaying ? '支付中...' : '立即支付' }}
+                </button>
+                <button
+                  v-if="currentOrder.state === 1"
+                  @click="handleCancelOrder"
+                  class="btn-danger-outline"
+                >
+                  取消订单
+                </button>
+                <button
+                  v-if="currentOrder.state === 2"
+                  class="btn-secondary"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 13l4 4L19 7" />
                   </svg>
-                  订单信息
-                </h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div class="space-y-4">
-                    <div class="flex justify-between">
-                      <span class="text-[var(--text-muted)]">订单编号</span>
-                      <span class="text-[var(--text-primary)] font-mono">{{ currentOrder.id }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-[var(--text-muted)]">创建时间</span>
-                      <span class="text-[var(--text-primary)]">{{ formatTime(currentOrder.createTime) }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-[var(--text-muted)]">用户手机</span>
-                      <span class="text-[var(--text-primary)]">{{ maskPhone(currentOrder.userPhone) }}</span>
-                    </div>
-                  </div>
-                  <div class="space-y-4">
-                    <div class="flex justify-between">
-                      <span class="text-[var(--text-muted)]">支付方式</span>
-                      <span class="text-[var(--text-primary)]">{{ currentOrder.alipayTradeNo ? '支付宝' : '待支付' }}</span>
-                    </div>
-                    <div v-if="currentOrder.alipayTradeNo" class="flex justify-between">
-                      <span class="text-[var(--text-muted)]">支付流水</span>
-                      <span class="text-[var(--text-primary)] font-mono text-sm">{{ currentOrder.alipayTradeNo }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-[var(--text-muted)]">订单状态</span>
-                      <span :class="getStatusTextColor(currentOrder.state)">{{ currentOrder.stateDesc || '待支付' }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Column: Payment Summary -->
-            <div class="space-y-6">
-              <!-- Payment Card -->
-              <div class="glass-card rounded-3xl p-6">
-                <h3 class="text-lg font-semibold text-[var(--text-primary)] mb-6 flex items-center gap-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  确认收货
+                </button>
+                <router-link to="/orders" class="btn-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                   </svg>
-                  支付信息
-                </h3>
-                <div class="space-y-4 mb-6">
-                  <div class="flex justify-between text-sm">
-                    <span class="text-[var(--text-muted)]">商品金额</span>
-                    <span class="text-[var(--text-primary)]">¥{{ (currentOrder.seckillPrice || 0) * 1.2 }}</span>
-                  </div>
-                  <div class="flex justify-between text-sm">
-                    <span class="text-[var(--text-muted)]">优惠金额</span>
-                    <span class="text-success">-¥{{ ((currentOrder.seckillPrice || 0) * 0.2).toFixed(2) }}</span>
-                  </div>
-                  <div class="flex justify-between text-sm">
-                    <span class="text-[var(--text-muted)]">运费</span>
-                    <span class="text-[var(--text-primary)]">¥0.00</span>
-                  </div>
-                  <div class="border-t border-[var(--border-color)] pt-4">
-                    <div class="flex justify-between items-center">
-                      <span class="text-[var(--text-primary)]">实付金额</span>
-                      <span class="text-3xl font-bold text-[var(--text-primary)] font-display">¥{{ currentOrder.seckillPrice || 0 }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="space-y-3">
-                  <button
-                    v-if="currentOrder.state === 1"
-                    @click="handlePay"
-                    :disabled="isPaying"
-                    class="w-full py-4 rounded-xl bg-gradient-to-r from-primary to-secondary text-[var(--text-primary)] font-semibold hover:shadow-glow transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    <svg v-if="isPaying" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                    {{ isPaying ? '支付中...' : '立即支付' }}
-                  </button>
-                  <button
-                    v-if="currentOrder.state === 1"
-                    @click="handleCancelOrder"
-                    class="w-full py-3 rounded-xl bg-danger/20 text-danger border border-danger/30 font-medium hover:bg-danger/30 transition-all"
-                  >
-                    取消订单
-                  </button>
-                  <button
-                    v-if="currentOrder.state === 2"
-                    class="w-full py-4 rounded-xl bg-success/20 text-success border border-success/30 font-semibold hover:bg-success/30 transition-all flex items-center justify-center gap-2"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                    确认收货
-                  </button>
-                  <router-link
-                    to="/orders"
-                    class="w-full py-3 rounded-xl bg-black/5 dark:bg-white/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/10 dark:hover:bg-white/10 transition-all flex items-center justify-center gap-2"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                    </svg>
-                    返回订单列表
-                  </router-link>
-                </div>
+                  返回订单列表
+                </router-link>
               </div>
+            </section>
 
-              <!-- Help Card -->
-              <div class="glass-card rounded-3xl p-6">
-                <h3 class="text-lg font-semibold text-[var(--text-primary)] mb-4">需要帮助?</h3>
-                <div class="space-y-3">
-                  <a href="#" class="flex items-center gap-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
-                    <div class="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[var(--text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <span>常见问题</span>
-                  </a>
-                  <a href="#" class="flex items-center gap-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
-                    <div class="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[var(--text-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
-                      </svg>
-                    </div>
-                    <span>联系客服</span>
-                  </a>
-                </div>
+            <section class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title">需要帮助</h3>
               </div>
-            </div>
-          </div>
+              <div class="help-list">
+                <a href="#">
+                  <span class="help-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" />
+                    </svg>
+                  </span>
+                  常见问题
+                </a>
+                <a href="#">
+                  <span class="help-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                  </span>
+                  联系客服
+                </a>
+              </div>
+            </section>
+          </aside>
         </div>
+      </template>
 
-        <!-- Empty State -->
-        <div v-else class="text-center py-20">
-          <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-[var(--text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-          </div>
-          <p class="text-[var(--text-muted)] text-lg">订单不存在</p>
-          <router-link to="/orders" class="mt-4 inline-block btn-primary px-6 py-3 rounded-xl">返回订单列表</router-link>
+      <!-- Empty State -->
+      <div v-else class="state-box">
+        <div class="state-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" />
+          </svg>
         </div>
+        <p class="state-title">订单不存在</p>
+        <p class="state-desc">该订单可能已删除或不存在</p>
+        <router-link to="/orders" class="btn-primary">返回订单列表</router-link>
       </div>
-    </div>
+    </main>
 
     <!-- Toast Notification -->
     <Transition name="fade">
-      <div v-if="showToast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50">
-        <div class="glass-card px-6 py-3 rounded-full flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-          </svg>
-          <span class="text-[var(--text-primary)]">{{ toastMessage }}</span>
-        </div>
+      <div v-if="showToast" class="shop-toast is-success">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--success)">
+          <path d="M5 13l4 4L19 7" />
+        </svg>
+        <span>{{ toastMessage }}</span>
       </div>
     </Transition>
   </div>
@@ -355,14 +278,13 @@
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { api } from '../api'
-import { useUserStore, useOrderStore, useThemeStore } from '../stores'
+import { useOrderStore } from '../stores'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import ShopHeader from '../components/ShopHeader.vue'
 
 const router = useRouter()
 const route = useRoute()
-const { logout } = useUserStore()
 const { currentOrder, loading, error, setCurrentOrder, setLoading, setError } = useOrderStore()
-const { toggleTheme, initTheme } = useThemeStore()
 
 const orderId = computed(() => route.params.id)
 const isPaying = ref(false)
@@ -387,11 +309,6 @@ const orderSteps = computed(() => {
   ]
 })
 
-const handleLogout = () => {
-  logout()
-  router.push('/login')
-}
-
 const formatTime = (timestamp) => {
   if (!timestamp) return ''
   const date = new Date(timestamp)
@@ -412,29 +329,19 @@ const maskPhone = (phone) => {
 
 const getStatusStyle = (state) => {
   const styles = {
-    1: 'bg-warning/10 text-warning border border-warning/30',
-    2: 'bg-success/10 text-success border border-success/30',
-    3: 'bg-danger/10 text-danger border border-danger/30',
+    1: 'is-pending',
+    2: 'is-paid',
+    3: 'is-cancelled',
   }
-  return styles[state] || 'bg-black/5 dark:bg-white/5 text-[var(--text-muted)] border border-[var(--border-color)]'
+  return styles[state] || ''
 }
 
 const getStatusDotColor = (state) => {
-  const colors = {
-    1: 'bg-warning shadow-[0_0_8px_#f59e0b]',
-    2: 'bg-success shadow-[0_0_8px_#10b981]',
-    3: 'bg-danger shadow-[0_0_8px_#ef4444]',
-  }
-  return colors[state] || 'bg-[var(--text-muted)]'
+  return getStatusStyle(state)
 }
 
 const getStatusTextColor = (state) => {
-  const colors = {
-    1: 'text-warning',
-    2: 'text-success',
-    3: 'text-danger',
-  }
-  return colors[state] || 'text-[var(--text-muted)]'
+  return getStatusStyle(state)
 }
 
 const copyOrderId = () => {
@@ -558,7 +465,6 @@ const pollPaymentStatus = async () => {
 }
 
 onMounted(() => {
-  initTheme()
   fetchOrderDetail()
 })
 
@@ -595,13 +501,403 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.status-card {
+  margin-bottom: 16px;
+}
+
+.status-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.order-id-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.order-id-row code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.copy-btn {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+/* 进度条 */
+.steps {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.steps-line {
+  position: absolute;
+  top: 17px;
+  left: 6%;
+  right: 6%;
+  height: 1px;
+  background: var(--border-color);
+}
+
+.step {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.step.completed .step-dot {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--accent-contrast);
+}
+
+.step-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.step.completed .step-label {
+  color: var(--text-primary);
+}
+
+.step-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 布局 */
+.detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.detail-main,
+.detail-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.product-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.product-thumb {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+}
+
+.product-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.product-info {
+  min-width: 0;
+}
+
+.product-info h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.product-info p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.price-now {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.price-old {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  font-family: var(--font-mono);
+}
+
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+
+.kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 12px;
+}
+
+.kv > span {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.kv > strong {
+  color: var(--text-primary);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-all;
+}
+
+.kv > strong.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.status-text.is-pending { color: var(--warning); }
+.status-text.is-paid { color: var(--success); }
+.status-text.is-cancelled { color: var(--danger); }
+
+/* 支付 */
+.amount-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.amount-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.amount-row span:last-child {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.amount-discount {
+  color: var(--success) !important;
+}
+
+.amount-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.amount-total strong {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.side-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.side-actions > * {
+  width: 100%;
+}
+
+.pay-btn {
+  width: 100%;
+}
+
+.btn-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.help-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.help-list a:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.help-icon {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+/* 骨架 */
+.detail-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton-body {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.skeleton-thumb {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.skeleton-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: var(--radius-sm);
+}
+
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 0.18s ease;
 }
 
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+@media (max-width: 860px) {
+  .detail-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .kv-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .steps {
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .step {
+    min-width: 96px;
+  }
 }
 </style>
