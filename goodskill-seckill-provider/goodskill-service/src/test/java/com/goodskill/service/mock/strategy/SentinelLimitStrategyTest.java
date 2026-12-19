@@ -1,5 +1,7 @@
 package com.goodskill.service.mock.strategy;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.alibaba.csp.sentinel.slots.block.flow.FlowException;
 import com.alibaba.csp.sentinel.slots.block.flow.FlowRule;
 import com.alibaba.csp.sentinel.slots.block.flow.FlowRuleManager;
@@ -14,11 +16,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 
 import static com.goodskill.core.enums.SeckillSolutionEnum.SENTINEL_LIMIT;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -112,6 +118,44 @@ class SentinelLimitStrategyTest {
 
         List<FlowRule> rules = FlowRuleManager.getRules();
         assertTrue(rules.stream().anyMatch(rule -> "limit".equals(rule.getResource())));
+    }
+
+    /**
+     * 测试：SentinelResource 注解的资源名与 blockHandler 签名必须和 execute(SeckillMockRequestDTO) 匹配
+     */
+    @Test
+    void shouldDeclareMatchingBlockHandlerSignatureAndResourceName() throws Exception {
+        Method execute = SentinelLimitStrategy.class.getMethod("execute", SeckillMockRequestDTO.class);
+        SentinelResource resource = execute.getAnnotation(SentinelResource.class);
+
+        assertNotNull(resource);
+        assertEquals("limit", resource.value());
+        assertEquals("exceptionHandler", resource.blockHandler());
+
+        Method handler = SentinelLimitStrategy.class.getMethod(
+                "exceptionHandler", SeckillMockRequestDTO.class, BlockException.class);
+        assertTrue(Modifier.isPublic(handler.getModifiers()));
+        assertEquals(void.class, handler.getReturnType());
+    }
+
+    /**
+     * 测试：已存在规则时不能用本地默认规则覆盖
+     */
+    @Test
+    void shouldKeepExistingRuleWhenDefaultRuleInitialized() {
+        FlowRule existing = new FlowRule("limit");
+        existing.setGrade(com.alibaba.csp.sentinel.slots.block.RuleConstant.FLOW_GRADE_QPS);
+        existing.setCount(5.0D);
+        List<FlowRule> existingRules = new ArrayList<>();
+        existingRules.add(existing);
+        FlowRuleManager.loadRules(existingRules);
+        ReflectionTestUtils.setField(sentinelLimitStrategy, "defaultQps", 100.0D);
+
+        sentinelLimitStrategy.initDefaultFlowRule();
+
+        List<FlowRule> rules = FlowRuleManager.getRules();
+        assertEquals(1, rules.size());
+        assertEquals(5.0D, rules.get(0).getCount());
     }
 
     /**

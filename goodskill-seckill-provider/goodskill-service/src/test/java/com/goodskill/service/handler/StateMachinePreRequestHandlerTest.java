@@ -75,8 +75,9 @@ class StateMachinePreRequestHandlerTest {
         when(stateMachineService.feedMachine(Events.ACTIVITY_RESET, 1000L)).thenReturn(true);
         when(stateMachineService.feedMachine(Events.ACTIVITY_START, 1000L)).thenReturn(false);
 
-        handler.handle(request);
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> handler.handle(request));
 
+        assertEquals("秒杀活动启动失败", exception.getMessage());
         verify(stateMachineService, times(1)).initStateMachine(1000L);
         verify(stateMachineService, times(1)).feedMachine(Events.ACTIVITY_RESET, 1000L);
         verify(stateMachineService, times(1)).feedMachine(Events.ACTIVITY_START, 1000L);

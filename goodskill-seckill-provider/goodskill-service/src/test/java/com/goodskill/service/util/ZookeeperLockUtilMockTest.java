@@ -48,4 +48,13 @@ public class ZookeeperLockUtilMockTest {
         }
     }
 
+    @Test
+    public void shouldReturnNullWhenAcquireThrows() {
+        try (MockedConstruction<InterProcessMutex> mocked = mockConstruction(InterProcessMutex.class,
+                (mock, context) -> when(mock.acquire(1000L, TimeUnit.MILLISECONDS))
+                        .thenThrow(new InterruptedException("acquire interrupted")))) {
+            assertNull(zookeeperLockUtil.lock(2L));
+        }
+    }
+
 }

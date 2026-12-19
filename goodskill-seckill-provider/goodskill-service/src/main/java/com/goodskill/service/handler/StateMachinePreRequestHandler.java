@@ -20,7 +20,9 @@ public class StateMachinePreRequestHandler extends AbstractPreRequestHandler {
         if (!stateMachineService.feedMachine(Events.ACTIVITY_RESET, request.getSeckillId())) {
             throw new RuntimeException("活动尚未结束，请等待活动结束后再次操作");
         }
-        stateMachineService.feedMachine(Events.ACTIVITY_START, request.getSeckillId());
+        if (!stateMachineService.feedMachine(Events.ACTIVITY_START, request.getSeckillId())) {
+            throw new RuntimeException("秒杀活动启动失败");
+        }
     }
 
     @Override
