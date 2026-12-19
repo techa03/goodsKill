@@ -6,7 +6,6 @@
 	<artifactId>goodskill-web</artifactId>
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<swagger.version>3.0.0</swagger.version>
 	</properties>
 	<parent>
 		<groupId>com.goodskill</groupId>

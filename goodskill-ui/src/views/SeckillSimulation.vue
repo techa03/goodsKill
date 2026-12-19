@@ -17,7 +17,7 @@ const seckillStrategies = [
   { value: 'sychronized', label: '同步锁' },
   { value: 'redisson', label: 'Redisson分布式锁' },
   { value: 'kafka', label: 'Kafka消息队列' },
-  { value: 'procedure', label: '数据库存储过程' },
+  { value: 'procedure', label: '数据库原子更新' },
   { value: 'zookeeperLock', label: 'Zookeeper分布式锁' },
   { value: 'redisReactiveMongo', label: 'Redis响应式+Mongo' },
   { value: 'rabbitmq', label: 'RabbitMQ消息队列' },

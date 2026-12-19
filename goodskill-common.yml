@@ -58,7 +58,7 @@ management:
   otlp:
     metrics:
       export:
-        url: http://localhost:9090/api/v1/otlp/v1/metrics
+        url: http://localhost:4318/v1/metrics
         step: 30s
   opentelemetry:
     tracing:
