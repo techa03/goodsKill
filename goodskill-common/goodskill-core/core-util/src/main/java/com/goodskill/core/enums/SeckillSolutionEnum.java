@@ -23,7 +23,7 @@ public enum SeckillSolutionEnum {
     REDIS_MONGO_REACTIVE(8, "秒杀商品存放redis减库存，异步发送秒杀成功MQ，mongoDb数据落地"),
     RABBIT_MQ(9, "基于springcloud stream rabbitmq"),
     SENTINEL_LIMIT(10, "Sentinel限流+数据库原子性更新"),
-    ATOMIC_CANAL(11, "数据库原子性更新+canal 数据库binlog日志监听秒杀结果"),
+    ATOMIC_CANAL(11, "本地原子扣减（ConcurrentHashMap+synchronized，Canal 演示已停用）"),
     ;
 
     private final int code;

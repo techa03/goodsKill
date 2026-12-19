@@ -25,6 +25,7 @@ public class StateMachinePreRequestHandler extends AbstractPreRequestHandler {
 
     @Override
     public int getOrder() {
-        return 2;
+        // 状态机重置必须在库存/缓存重置之前执行，避免状态机校验失败时 DB 库存已被重置的半成功
+        return -1;
     }
 }

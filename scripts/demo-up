@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# 一条命令启动最小演示栈：MySQL + Nacos + Redis + ZooKeeper + RabbitMQ + Mongo
+# 以及 seckill / web / order / auth / gateway 五个应用。
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${ROOT_DIR}"
+
+for cmd in java mvn docker; do
+  if ! command -v "${cmd}" >/dev/null 2>&1; then
+    echo "缺少命令: ${cmd}，请先安装 JDK 21、Maven 3.9+ 和 Docker。" >&2
+    exit 1
+  fi
+done
+
+echo "==> 1/2 构建演示所需模块（跳过测试）"
+mvn -q -DskipTests \
+  -pl goodskill-seckill-provider/goodskill-service,goodskill-web,goodskill-order-provider/goodskill-order-service,goodskill-gateway,goodskill-auth/auth-service \
+  -am clean package
+
+echo "==> 2/2 启动 docker compose demo profile"
+docker compose --profile demo up -d --build
+
+cat <<'EOF'
+
+最小演示栈已启动：
+  网关入口          http://localhost
+  Nacos 控制台      http://localhost:18080/nacos  (nacos/nacos)
+  seckill 服务      http://localhost:54870
+  web 服务          http://localhost:8080
+  auth 服务         http://localhost:19081
+
+首次启动 MySQL 会自动执行 goodskill-web/src/main/sql 下的初始化脚本，
+其中 nacos_config.sql 已内置 goodskill-common*.yml 配置。
+
+验证秒杀（同步锁场景，库存 10、请求 20）：
+  curl -X POST http://localhost/api/web/sychronized \
+    -H 'Content-Type: application/json' \
+    -d '{"requestCount":20,"seckillCount":10,"seckillId":1000}'
+EOF

@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.gateway.route.RouteDefinition;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -20,12 +21,16 @@ import java.util.concurrent.Executor;
 
 /**
  * 动态路由配置监听以及初始化
+ * <p>
+ * 默认关闭。网关路由统一在 application.yml 的 spring.cloud.gateway.routes 中维护，
+ * 避免静态配置与 Nacos 配置同时生效造成两套路由来源。
  *
  * @author heng
  * @since  2022/1/6 1:47 下午
  */
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "nacos.router.enabled", havingValue = "true")
 public class DynamicRouteConfigWatcher implements CommandLineRunner {
 
     @Autowired

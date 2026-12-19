@@ -23,7 +23,7 @@ public enum GoodsKillStrategyEnum {
     ZOOKEEPER_LOCK(SeckillSolutionEnum.ZOOKEEPER_LOCK, "zookeeper分布式锁", ZookeeperLockStrategy.class.getName()),
     REDIS_MONGO_REACTIVE(SeckillSolutionEnum.REDIS_MONGO_REACTIVE, "秒杀商品存放redis减库存，异步发送秒杀成功MQ", RedisMongoReactiveStrategy.class.getName()),
     SENTINEL_LIMIT(SeckillSolutionEnum.SENTINEL_LIMIT, "Sentinel限流+数据库原子性更新", SentinelLimitStrategy.class.getName()),
-    ATOMIC_CANAL(SeckillSolutionEnum.ATOMIC_CANAL, "数据库原子性更新+canal 数据库binlog日志监听秒杀结果", AtomicWithCanalStrategy.class.getName()),
+    ATOMIC_CANAL(SeckillSolutionEnum.ATOMIC_CANAL, "本地原子扣减（ConcurrentHashMap+synchronized，Canal 演示已停用）", AtomicWithCanalStrategy.class.getName()),
     ;
 
     private final SeckillSolutionEnum seckillSolutionEnum;

@@ -89,11 +89,14 @@ class PreRequestPipelineTest {
 
         doThrow(new RuntimeException("Handler error")).when(handler2).handle(any());
 
-        preRequestPipeline.handle(request);
+        // 异常必须向上抛出，不能吞掉造成 prepareSeckill 半成功
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
+                () -> preRequestPipeline.handle(request));
 
         verify(handler1, times(1)).handle(request);
         verify(handler2, times(1)).handle(request);
-        verify(handler3, times(1)).handle(request);
+        // 前序 handler 失败后不再执行后续 handler
+        verify(handler3, never()).handle(request);
     }
 
     @Test
@@ -108,13 +111,13 @@ class PreRequestPipelineTest {
         when(handler3.getOrder()).thenReturn(3);
 
         doThrow(new RuntimeException("Handler1 error")).when(handler1).handle(any());
-        doThrow(new RuntimeException("Handler3 error")).when(handler3).handle(any());
 
-        preRequestPipeline.handle(request);
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
+                () -> preRequestPipeline.handle(request));
 
         verify(handler1, times(1)).handle(request);
-        verify(handler2, times(1)).handle(request);
-        verify(handler3, times(1)).handle(request);
+        verify(handler2, never()).handle(request);
+        verify(handler3, never()).handle(request);
     }
 
     @Test

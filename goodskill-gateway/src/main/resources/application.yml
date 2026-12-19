@@ -54,6 +54,8 @@ spring:
         locator:
           enabled: true
           lower-case-service-id: true
+      # 网关路由统一以本文件为唯一生效来源；Nacos 初始化脚本不再下发 goodskill-gateway-routes，
+      # 如需启用 Nacos 动态路由，请将下方 nacos.router.enabled 改为 true 并自行维护路由配置。
       routes:
         - id: goodskill-admin
           uri: lb://goodskill-admin
@@ -73,12 +75,34 @@ spring:
             - Path=/api/ai/**
           filters:
             - StripPrefix=2
-        - id: prefixpath_route
+        # 管理端 UI：/api/web/** -> goodskill-web 的根路径
+        - id: goodskill-web
           uri: lb://goodskill-web
           predicates:
-            - Path=/api/test
+            - Path=/api/web/**
           filters:
-            - RedirectTo=302, https://www.baidu.com, true
+            - StripPrefix=2
+        # 管理端 UI：/api/seckill/** -> goodskill-seckill 的 /seckill/** 等接口
+        - id: goodskill-seckill
+          uri: lb://goodskill-seckill
+          predicates:
+            - Path=/api/seckill/**
+          filters:
+            - StripPrefix=2
+        # 管理端 UI：/api/order/** -> goodskill-order 的 /admin/**、/pay/** 等接口
+        - id: goodskill-order
+          uri: lb://goodskill-order
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - StripPrefix=2
+        # 登录认证：/api/auth/login -> goodskill-auth 的 /login
+        - id: goodskill-auth
+          uri: lb://goodskill-auth
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
 
 management:
   endpoint:
@@ -87,6 +111,8 @@ management:
 
 nacos:
   router:
+    # 路由以本文件 spring.cloud.gateway.routes 为唯一生效来源，默认关闭 Nacos 动态路由覆盖
+    enabled: false
     data:
       id: goodskill-gateway-routes
 

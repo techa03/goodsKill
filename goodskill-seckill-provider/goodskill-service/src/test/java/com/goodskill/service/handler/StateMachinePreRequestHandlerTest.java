@@ -86,6 +86,6 @@ class StateMachinePreRequestHandlerTest {
     void testGetOrder() {
         int order = handler.getOrder();
 
-        assertEquals(2, order);
+        assertEquals(-1, order);
     }
 }

@@ -191,7 +191,9 @@ Spring Boot Admin应用监控地址: `http://www.goodskill.com:19031`,
 
 -   场景九：Spring Cloud Stream实现
 
--   场景十：Sentinel限流+数据库原子性更新（需搭配sentinel控制台配置资源名`limit`的流控规则）
+-   场景十：Sentinel限流+数据库原子性更新（未配置规则时使用本地默认QPS=100兜底）
+
+-   场景十一：本地原子扣减（ConcurrentHashMap+synchronized，Canal 演示已停用）
 
 <!-- -->
 

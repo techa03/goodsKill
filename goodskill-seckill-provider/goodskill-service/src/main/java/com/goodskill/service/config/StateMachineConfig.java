@@ -18,8 +18,8 @@ import org.springframework.statemachine.persist.StateMachinePersister;
 import org.springframework.statemachine.state.State;
 
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.goodskill.core.enums.Events.*;
 import static com.goodskill.core.enums.States.*;
@@ -75,6 +75,14 @@ public class StateMachineConfig
             .withExternal()
                 .source(IN_PROGRESS).target(INTERRUPTTED).event(ACTIVITY_INTERRUPT)
             .and()
+            // 允许在上一轮活动未正常结束时重置，保证演示可重复执行；
+            // 重置后库存与状态机会在同一次 prepare 中重新初始化。
+            .withExternal()
+                .source(IN_PROGRESS).target(INIT).event(ACTIVITY_RESET)
+            .and()
+            .withExternal()
+                .source(CALCULATING).target(INIT).event(ACTIVITY_RESET)
+            .and()
             .withExternal()
                 .source(END).target(INIT).event(ACTIVITY_RESET)
                 .and()
@@ -101,10 +109,16 @@ public class StateMachineConfig
         };
     }
 
+    /**
+     * 状态机持久化器：仅在当前 JVM 内存中缓存状态机实例。
+     * <p>
+     * 注意：该实现只适用于单机演示，应用重启后状态会丢失，多实例部署时各实例状态不共享。
+     * 这里不引入 Redis 等新中间件，保留内存实现。
+     */
     @Bean
     public StateMachinePersister<States, Events, String> stateMachinePersister() {
         return new StateMachinePersister<>() {
-            private final Map<String, StateMachine<States, Events>> cache = new HashMap<>();
+            private final Map<String, StateMachine<States, Events>> cache = new ConcurrentHashMap<>();
 
             @Override
             public void persist(StateMachine<States, Events> sm, String s) {

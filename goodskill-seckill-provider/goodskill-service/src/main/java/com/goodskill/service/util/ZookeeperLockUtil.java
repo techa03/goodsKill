@@ -28,10 +28,9 @@ public class ZookeeperLockUtil {
 
     /**
      * 采用curator提供的互斥锁获取锁方法
-     * 采用线程本地变量的方法解决并发问题
      *
      * @param seckillId 秒杀id
-     * @return true 加锁成功
+     * @return 加锁成功返回互斥锁；获取失败或异常返回 null
      */
     public InterProcessMutex lock(long seckillId) {
         try {
@@ -40,10 +39,11 @@ public class ZookeeperLockUtil {
             boolean acquire = interProcessMutex.acquire(1000L, TimeUnit.MILLISECONDS);
             if (acquire) {
                 log.info("成功获取到zk锁,秒杀id{}", seckillId);
-            } else {
-                log.info("未获取到zk锁,秒杀id{}", seckillId);
+                return interProcessMutex;
             }
-            return interProcessMutex;
+            // 未获取到锁时必须返回 null，调用方据此跳过临界区，避免误释放未持有的锁
+            log.info("未获取到zk锁,秒杀id{}", seckillId);
+            return null;
         } catch (Exception e) {
             log.warn("获取zk锁异常:{}", e.getMessage());
             return null;

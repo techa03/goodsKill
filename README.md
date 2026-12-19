@@ -81,7 +81,8 @@ Spring Boot Admin应用监控地址: `http://www.goodskill.com:19031`, 登录用
 * 场景七：ZooKeeper分布式锁
 * 场景八：使用Redis进行秒杀商品减库存操作，秒杀结束后异步发送MQ，使用MongoDB完成数据落地
 * 场景九：Spring Cloud Stream实现
-* 场景十：Sentinel限流+数据库原子性更新（需搭配sentinel控制台配置资源名`limit`的流控规则）
+* 场景十：Sentinel限流+数据库原子性更新（未配置规则时使用本地默认QPS=100兜底）
+* 场景十一：本地原子扣减（ConcurrentHashMap+synchronized，Canal 演示已停用）
 
 <details>
 <summary>可在web控台查看秒杀结果，打印信息类似：</summary>
@@ -137,52 +138,46 @@ ns         %     Task name
 
 ## 🎯 快速开始
 
-* 项目根目录`goodsKill`中执行
+环境要求：JDK 21、Maven 3.9+、Docker / Docker Compose。
 
-```
+* 项目根目录`goodsKill`中执行：
+
+```bash
   mvn clean install
   或
   #跳过单元测试
   mvn clean install -DskipTests
 ```
 
-* 默认端口启动nacos、redis、mysql、rabbitmq、kafka、zookeeper、elasticsearch、seataServer，或者使用docker-compose[^2]命令：
+### 一条命令启动最小演示栈
 
 ```bash
-  docker-compose up -d
+  ./scripts/demo-up
 ```
 
-[^2]: 需要安装docker-desktop https://www.docker.com/products/docker-desktop/
+该脚本会先构建演示所需模块，再执行 `docker compose --profile demo up -d --build`，启动：
 
-* 进入`goodskill-web/src/main/sql`目录，找到`seckill.sql`文件，在本地mysql数据库中建立`seckill`仓库并执行完成数据初始化操作
+* 中间件：MySQL、Nacos、Redis、ZooKeeper、RabbitMQ、Mongo
+* 应用：goodskill-seckill、goodskill-web、goodskill-order、goodskill-auth、goodskill-gateway
 
-> ⚠️ docker-compose启动MySQL镜像时会自动执行初始化脚本，如已执行过上一步本步骤可跳过
+说明：
 
-* 配置host
+* **ZooKeeper 是 Dubbo 的注册中心，必须启动**；缺少 ZooKeeper 时 seckill/web 无法完成服务发现。
+* MySQL 首次启动会自动执行 `goodskill-web/src/main/sql` 下的初始化脚本；其中 `nacos_config.sql` 已由仓库根目录 `goodskill-common.yml`、`goodskill-common-connection.yml` 生成并写入 Nacos 公共配置，无需再到 Nacos 控制台手工添加。修改这两个根目录文件后，执行 `python3 doc/docker/nacos/generate-nacos-config.py` 重新生成 SQL 即可。
+* 容器之间通过 compose 服务名互通，**不需要修改 hosts**；只有把应用直接跑在宿主机时才需要把 `nacos`、`mysql`、`redis`、`zookeeper`、`rabbitmq`、`mongo` 指向 `127.0.0.1`。
+* 停止：`docker compose --profile demo down`；查看日志：`docker compose logs -f goodskill-web`。
+* 如需启动 Kafka、Elasticsearch、Seata、MinIO 等可选组件：`docker compose --profile full up -d`。
 
-```text
- 127.0.0.1       kafka
- 127.0.0.1       nacos
- 127.0.0.1       redis
- 127.0.0.1       mysql
- 127.0.0.1       zookeeper
- 127.0.0.1       mongo
- 127.0.0.1       elasticsearch
- 127.0.0.1       rabbitmq
- 127.0.0.1       logstash
- 127.0.0.1       postgres
- 127.0.0.1       minio
- ##如果网关服务部署在远程机器，此处改为相应的远程机器ip
- 127.0.0.1       www.goodskill.com
-```
+启动后主要入口：
 
-* 在Nacos配置中心中添加DataId为`goodskill-common-connection.yml`（中间件公共配置）、`goodskill-common.yml`（服务公共配置）的公共配置，Group为`DEFAULT_GROUP`，具体内容可参考项目根目录中的`goodskill-common-connection.yml`、`goodskill-common.yml`文件
+| 地址 | 说明 |
+|---|---|
+| `http://localhost` | 网关（管理端 UI 通过 `/api/web`、`/api/auth`、`/api/seckill`、`/api/order` 访问） |
+| `http://localhost:18080/nacos` | Nacos 控制台，用户名密码 `nacos/nacos` |
+| `http://localhost:54870` | 秒杀服务直连地址 |
+| `http://localhost:8080` | 模拟秒杀 web 服务直连地址 |
 
-* main方法运行`OrderApplication`类(订单服务)
-
-* main方法运行`SeckillApplication`类(秒杀管理服务提供者)
-
-* main方法运行`SampleWebApplication`类(模拟秒杀web服务)
+前端为独立 Vue 工程，进入 `goodskill-ui` 后执行 `npm install && npm run dev`，默认访问 `http://localhost:5173`。
 
 * 发送一个秒杀模拟请求：
 秒杀活动id 1000，商品数量10，执行20次购买操作，使用sychronized同步锁执行，例如：
@@ -192,7 +187,15 @@ ns         %     Task name
 **使用sychronized同步锁执行**
 
 ```bash
-curl -X POST "http://www.goodskill.com:8080/sychronized" \
+curl -X POST "http://localhost:8080/sychronized" \
+-H "accept: */*" -H "Content-Type: application/json" -d \
+"{ \"requestCount\": 20, \"seckillCount\": 10, \"seckillId\": 1000}"
+```
+
+**通过网关访问（与管理端 UI 同一路径）**
+
+```bash
+curl -X POST "http://localhost/api/web/sychronized" \
 -H "accept: */*" -H "Content-Type: application/json" -d \
 "{ \"requestCount\": 20, \"seckillCount\": 10, \"seckillId\": 1000}"
 ```
@@ -200,7 +203,7 @@ curl -X POST "http://www.goodskill.com:8080/sychronized" \
 **使用Redisson分布式锁执行**
 
 ```bash
-curl -X POST "http://www.goodskill.com:8080/redisson" \
+curl -X POST "http://localhost:8080/redisson" \
 -H "accept: */*" -H "Content-Type: application/json" -d \
 "{ \"requestCount\": 20, \"seckillCount\": 10, \"seckillId\": 1000}"
 ```
@@ -208,7 +211,7 @@ curl -X POST "http://www.goodskill.com:8080/redisson" \
 **使用Redisson分布式锁执行，支持动态配置后台线程池核心线程数以及最大线程数**
 
 ```bash
-curl --location --request POST 'http://www.goodskill.com:8080/limit' \
+curl --location --request POST 'http://localhost:8080/limit' \
 --header 'User-Agent: apifox/1.0.0 (https://www.apifox.cn)' \
 --header 'Content-Type: application/json' \
 --data-raw '{
@@ -220,7 +223,14 @@ curl --location --request POST 'http://www.goodskill.com:8080/limit' \
 }'
 ```
 
-请求默认异步执行，可在控制台查看执行日志，如果最终成功交易笔数等于商品数量10则表示没有出现超卖或者少卖问题
+请求默认异步执行，可在控制台查看执行日志，如果最终成功交易笔数等于商品数量10则表示没有出现超卖或者少卖问题。
+
+### 手工启动（不使用 Docker 运行应用）
+
+1. 启动 MySQL、Nacos、Redis、ZooKeeper、RabbitMQ、Mongo。
+2. 执行 `goodskill-web/src/main/sql` 下的 `seckill.sql`、`nacos_config.sql`。
+3. 按需把 `nacos`、`mysql`、`redis`、`zookeeper`、`rabbitmq`、`mongo` 加入本机 hosts，指向对应中间件 IP。
+4. main 方法依次运行 `OrderApplication`、`SeckillApplication`、`SampleWebApplication`；需要网关和管理端 UI 时再运行 `GatewayApplication`、`AuthServiceApplication`。
 
 ## 🤖️ 使用AI机器人聊天服务
 
@@ -232,19 +242,19 @@ curl --location --request POST 'http://www.goodskill.com:8080/limit' \
 
 在快速开始部分基础上增加以下步骤即可启动一个完整项目
 
-* 进入`goodskill-gateway`模块，通过`GatewayBootApplication`类main方法启动服务网关，统一通过网关访问各个服务
+* 进入`goodskill-gateway`模块，通过`GatewayBootApplication`类main方法启动服务网关，统一通过网关访问各个服务。网关路由统一在 [application.yml](goodskill-gateway/src/main/resources/application.yml) 中维护，Nacos 动态路由默认关闭，避免两处路由来源。
 
 | 访问路径 | 对应服务 |
 |---|---|
-| `http://www.goodskill.com/api/order/**` | `goodskill-order` 服务 |
-| `http://www.goodskill.com/api/seata/**` | `goodskill-seata` 服务 |
-| `http://www.goodskill.com/api/seckill/**` | `goodskill-seckill` 服务 |
-| `http://www.goodskill.com/api/auth/**` | `goodskill-auth` 服务 |
-| `http://www.goodskill.com/api/web/**` | `goodskill-web` 服务 |
-| `http://www.goodskill.com/api/common/**` | `goodskill-common` 服务 |
-| `http://www.goodskill.com/api/ai/**` | `goodskill-ai` 服务 |
+| `http://localhost/api/order/**` | `goodskill-order` 服务 |
+| `http://localhost/api/seata/**` | `goodskill-seata` 服务 |
+| `http://localhost/api/seckill/**` | `goodskill-seckill` 服务 |
+| `http://localhost/api/auth/**` | `goodskill-auth` 服务 |
+| `http://localhost/api/web/**` | `goodskill-web` 服务 |
+| `http://localhost/api/common/**` | `goodskill-common` 服务 |
+| `http://localhost/api/ai/**` | `goodskill-ai` 服务 |
 
-* 已集成`Sentinel`限流组件，支持`nacos`配置中心方式推送限流规则，使用时需启动`Sentinel`控制台，并以`18088`端口启动，docker环境暂不支持。
+* 已集成`Sentinel`限流组件，支持`nacos`配置中心方式推送限流规则；未配置资源`limit`的规则时会启用本地默认 QPS=100，避免场景十退化成场景五。需要可视化配置时可启动 Sentinel 控制台（`18088` 端口）。
 
 * Seata分布式事务测试方法见 [Seata分布式事务测试示例运行说明](https://github.com/techa03/goodsKill/tree/main/goodskill-seata/README.md)
 
@@ -390,7 +400,9 @@ hub.docker被墙，国内可使用阿里云镜像加速器，具体操作见 [�
 目前秒杀活动状态的控制基于Spring Statemachine状态机实现，使用状态机的优点：
 
 * 统一控制活动状态，便于状态的集中维护；
-* 防止业务状态被随意更改，保证状态的可控更新；
+* 防止业务状态被随意更改，保证状态的可控更新。
+
+> ⚠️ 当前状态机持久化使用进程内内存实现，**仅适用于单机演示，应用重启后状态会丢失，多实例之间也不共享**。`ACTIVITY_RESET` 已支持从 `IN_PROGRESS`、`CALCULATING` 等状态重置，便于演示重复执行。
 
 ### 状态机流程图
 

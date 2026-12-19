@@ -1,15 +1,25 @@
 package com.goodskill.service.mock.strategy;
 
+import com.alibaba.csp.sentinel.slots.block.flow.FlowException;
+import com.alibaba.csp.sentinel.slots.block.flow.FlowRule;
+import com.alibaba.csp.sentinel.slots.block.flow.FlowRuleManager;
 import com.goodskill.core.pojo.dto.SeckillMockRequestDTO;
 import com.goodskill.service.inner.SeckillExecutor;
 import com.goodskill.service.mock.strategy.impl.SentinelLimitStrategy;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
-import static com.goodskill.core.enums.SeckillSolutionEnum.ATOMIC_UPDATE;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.goodskill.core.enums.SeckillSolutionEnum.SENTINEL_LIMIT;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 /**
@@ -43,7 +53,7 @@ class SentinelLimitStrategyTest {
         sentinelLimitStrategy.execute(requestDto);
 
         // Then
-        verify(seckillExecutor).dealSeckill(seckillId, phoneNumber, ATOMIC_UPDATE.getName(), taskId);
+        verify(seckillExecutor).dealSeckill(seckillId, phoneNumber, SENTINEL_LIMIT.getName(), taskId);
     }
 
     /**
@@ -67,9 +77,41 @@ class SentinelLimitStrategyTest {
         verify(seckillExecutor, times(1)).dealSeckill(
                 eq(seckillId),
                 eq(phoneNumber),
-                eq(ATOMIC_UPDATE.getName()),
+                eq(SENTINEL_LIMIT.getName()),
                 eq(taskId)
         );
+    }
+
+    @AfterEach
+    void clearFlowRules() {
+        FlowRuleManager.loadRules(new ArrayList<>());
+    }
+
+    /**
+     * 测试：限流 blockHandler 与 execute(SeckillMockRequestDTO) 参数匹配，可正常被 Sentinel 调用
+     */
+    @Test
+    void shouldHandleBlockException() {
+        SeckillMockRequestDTO requestDto = new SeckillMockRequestDTO();
+        requestDto.setSeckillId(4L);
+        requestDto.setPhoneNumber("13800138003");
+        requestDto.setTaskId("task-004");
+
+        assertDoesNotThrow(() -> sentinelLimitStrategy.exceptionHandler(requestDto, new FlowException("limit")));
+    }
+
+    /**
+     * 测试：没有配置限流规则时加载本地默认规则，避免场景十退化成场景五
+     */
+    @Test
+    void shouldLoadDefaultFlowRuleWhenNoRuleConfigured() {
+        FlowRuleManager.loadRules(new ArrayList<>());
+        ReflectionTestUtils.setField(sentinelLimitStrategy, "defaultQps", 100.0D);
+
+        sentinelLimitStrategy.initDefaultFlowRule();
+
+        List<FlowRule> rules = FlowRuleManager.getRules();
+        assertTrue(rules.stream().anyMatch(rule -> "limit".equals(rule.getResource())));
     }
 
     /**
@@ -93,6 +135,6 @@ class SentinelLimitStrategyTest {
             sentinelLimitStrategy.execute(requestDto);
         });
 
-        verify(seckillExecutor).dealSeckill(seckillId, "13800138002", ATOMIC_UPDATE.getName(), "task-003");
+        verify(seckillExecutor).dealSeckill(seckillId, "13800138002", SENTINEL_LIMIT.getName(), "task-003");
     }
 }

@@ -17,7 +17,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
- * 数据库原子性更新+canal 数据库binlog日志监听秒杀结果 秒杀策略
+ * 场景十一：本地原子扣减（ConcurrentHashMap + synchronized 锁单个秒杀活动）。
+ * <p>
+ * 注意：goodskill-canal 模块已停用，本策略不再依赖 Canal binlog 监听，
+ * 秒杀结果通过本地数据库写入完成，仅保留该场景用于对比本地锁与数据库原子扣减。
  *
  * @author techa03
  * @date 2022/5/14
