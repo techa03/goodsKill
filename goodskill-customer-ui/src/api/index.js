@@ -1,7 +1,7 @@
 import request from '../utils/request'
 
-// 强制使用mock数据
-const USE_MOCK = true
+// 本地演示连接真实后端（置为 true 时使用前端内置 mock 数据）
+const USE_MOCK = false
 
 console.log('USE_MOCK:', USE_MOCK)
 

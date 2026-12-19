@@ -73,12 +73,15 @@ public class ResponseWrapperFilter implements GlobalFilter, Ordered {
                                     // 不是 Result 包装，包装为 Result
                                     Result<Object> result = Result.ok(jsonObject);
                                     String wrappedResponse = JSON.toJSONString(result);
+                                    // 响应体长度已变化，必须移除上游的 Content-Length，否则响应会被截断
+                                    getDelegate().getHeaders().remove(HttpHeaders.CONTENT_LENGTH);
                                     return dataBufferFactory.wrap(wrappedResponse.getBytes(StandardCharsets.UTF_8));
                                 }
                             } else {
                                 // JSON 数组或其他类型，直接包装为 Result
                                 Result<Object> result = Result.ok(jsonElement);
                                 String wrappedResponse = JSON.toJSONString(result);
+                                getDelegate().getHeaders().remove(HttpHeaders.CONTENT_LENGTH);
                                 return dataBufferFactory.wrap(wrappedResponse.getBytes(StandardCharsets.UTF_8));
                             }
                         } catch (Exception e) {
